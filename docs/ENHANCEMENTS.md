@@ -3,19 +3,22 @@
 Candidate work, highest priority first. [ROADMAP.md](ROADMAP.md) carries the one-line index;
 this file carries enough detail to pick an item up without digging.
 
-Each entry has a stable ID — use it in branch names (`feature/enh-01-<slug>`) and in the
-CHANGELOG entry that closes it. When an item ships, delete it from here and from the ROADMAP
-index; the record lives in [CHANGELOG.md](../CHANGELOG.md). An item dropped rather than built
-moves to "Decisions taken and not taken" in [CLAUDE.md](../CLAUDE.md).
+Each entry has a stable ID. Use it in branch names (`feature/enh-01-<slug>`) and in the
+CHANGELOG entry that closes it. How an entry enters, ships or is dropped is in
+[ROADMAP.md](ROADMAP.md).
 
 **IDs are assigned in ascending order and never reused**, including after an entry is
-deleted. The next free ID is **ENH-11**.
+deleted. The next free ID is **ENH-13**. ENH-07 moved to [KI-18](KNOWN_ISSUES.md#ki-18) on
+2026-12-02.
 
 Entries are ordered by priority, then by ascending ID. Nothing here is scheduled.
 
 ## Priority
 
-Priority is about value, not urgency. Effort is a rough estimate — a session, or days.
+The `project-docs` roadmap check reads these levels from the template bundled with
+`project-docs`. This table is for reading: editing it changes nothing.
+
+Priority is about value, not urgency. Effort is a rough estimate: a session, or days.
 
 | Level | Means |
 | ----- | ----- |
@@ -30,11 +33,11 @@ Priority is about value, not urgency. Effort is a rough estimate — a session, 
 ## ENH-01 — Load each notebook once instead of twice per note
 
 **Priority:** Medium · **Effort:** ~2 hours
-**Where:** [convert.py:34-70](../src/supernote_export/convert.py#L34-L70), [pipeline.py:72-77](../src/supernote_export/pipeline.py#L72-L77) · **Regression net:** `tests/test_convert.py`, `tests/test_pipeline.py`
+**Where:** [convert.py](../src/supernote_export/convert.py) — `def _load(` · **Regression Net:** `tests/test_convert.py`, `tests/test_pipeline.py`
 **Source:** gpt-5.6-sol — full-codebase review
 **Reconfirmed:** gpt-5.6-sol — repo review, 2026-09-01
 
-### What it is
+### What It Is
 
 `note_to_pdf` and `note_to_page_images` each call `_load` on the same file:
 
@@ -43,37 +46,30 @@ def _load(note_path: Path | str) -> sn.Notebook:
     return sn.load_notebook(str(note_path))
 ```
 
-So a note that gets both a PDF and a transcription is read from disk and parsed twice.
+So a note that gets both a PDF and a transcription is read from disk and parsed twice. Load it
+once in `pipeline.run` and pass the `Notebook` to both, or add one `convert` helper that
+returns the PDF bytes and the page images together.
 
-Load it once in `pipeline.run` and pass the `Notebook` to both, or add one `convert` helper
-that returns the PDF bytes and the page images together.
+### Why It Matters
 
-### Why it matters
-
-Every note is read and parsed twice for no reason. That is a plain duplication in the hot path
-of the batch.
-
-Be careful with the size of the claim: the first read is what pulls a cloud-synced file down,
-and the second reads the local copy, so this does **not** double the download. It doubles the
-parse and the second disk read. Nobody has reported a run being slow because of it, which is
-why this is Medium and not High — it removes a duplication rather than closing a gap hit in
-real use. Measure before assuming the saving is large.
-
-There is a second, better reason than speed. The two loads are separate reads of a file that a
+The better reason is consistency, not speed. The two loads are separate reads of a file that a
 sync client may be rewriting, so the archival PDF can come from one revision of the note and
 the transcription from another, with nothing to show it happened. The window is about a second
-and needs a sync landing inside it, so this is a sharp edge rather than an observed failure —
-but loading once closes it, which speed alone does not justify. Related:
-[KI-15](KNOWN_ISSUES.md#ki-15) is the same class of staleness at a coarser grain.
+and needs a sync to land inside it, so this is a sharp edge rather than an observed failure.
 
-### Notes for the work
+Speed is the smaller reason. The first read is what pulls a cloud-synced file down; the second
+reads the local copy. So this doubles the parse and a local read, not the download. Measure
+before assuming the saving is large. [KI-15](KNOWN_ISSUES.md#ki-15) is the same class of
+staleness at a coarser grain.
 
-Changing `note_to_pdf` and `note_to_page_images` to accept a `Notebook` instead of a path
-moves the loading decision to the caller, which is where the batching context lives. Keep
-path-accepting wrappers if the current signatures are worth preserving for library callers.
+### Notes For The Work
 
-A combined helper pairs naturally with [ENH-06](#enh-06): if the page images become an
-iterator, the helper returns the PDF bytes plus that iterator from a single load.
+Changing `note_to_pdf` and `note_to_page_images` to accept a `Notebook` moves the loading
+decision to the caller, which is where the batch context lives. Keep path-accepting wrappers if
+the current signatures are worth keeping for library callers.
+
+A combined helper pairs with [ENH-06](#enh-06): if the page images become an iterator, the
+helper returns the PDF bytes plus that iterator from a single load.
 
 Constraint: `tests/test_convert.py` calls both functions with a path against the committed
 fixture, and `tests/test_pipeline.py` asserts the transcriber sees the fixture's three pages.
@@ -85,11 +81,11 @@ fixture, and `tests/test_pipeline.py` asserts the transcriber sees the fixture's
 ## ENH-02 — Validate options at the library seam, not just in argparse
 
 **Priority:** Medium · **Effort:** ~3 hours
-**Where:** [pipeline.py:30-50](../src/supernote_export/pipeline.py#L30-L50), [convert.py:38-46](../src/supernote_export/convert.py#L38-L46), [transcribe.py:85-93](../src/supernote_export/transcribe.py#L85-L93) · **Regression net:** `tests/test_pipeline.py`, `tests/test_convert.py`
+**Where:** [pipeline.py](../src/supernote_export/pipeline.py) — `vectorize = pdf_mode == "vector"`, [convert.py](../src/supernote_export/convert.py) — `if max_pixels <= 0 or pixels <= max_pixels:` · **Regression Net:** `tests/test_pipeline.py`, `tests/test_convert.py`
 **Source:** gpt-5.6-sol — full-codebase review
 **Reconfirmed:** gpt-5.6-sol — repo review, 2026-09-01
 
-### What it is
+### What It Is
 
 `page_markers`, `pdf_mode` and `max_pixels` are checked only by argparse. Call `run()` or
 `MlxVlmTranscriber()` directly with a bad value and it silently falls back to a default:
@@ -99,17 +95,16 @@ vectorize = pdf_mode == "vector"
 ```
 
 Anything that is not the string `"vector"` becomes raster. `assemble_transcription` treats any
-unrecognized `page_markers` as `"none"`. Neither says a word.
+unrecognized `page_markers` as `"none"`. Neither says a word. Validate in the functions
+themselves and raise on an unknown value.
 
-Validate in the functions themselves and raise on an unknown value.
-
-### Why it matters
+### Why It Matters
 
 The package is installable and importable, so `run()` is a public entry point, not just
-something the CLI calls. A typo in a caller's `pdf_mode="verctor"` produces raster PDFs that
-look plausible and are silently not what was asked for.
+something the CLI calls. A caller's typo, `pdf_mode="verctor"`, produces raster PDFs that look
+plausible and are not what was asked for.
 
-### Notes for the work
+### Notes For The Work
 
 Decide at the same time what a non-positive `--max-pixels` means. `_downscale_to_max_pixels`
 treats any value at or below zero as "no cap":
@@ -119,9 +114,10 @@ if max_pixels <= 0 or pixels <= max_pixels:
     return image
 ```
 
-That is an undocumented way to switch the cap off, and given the resolution cliff
-([UNK-02](OPEN_QUESTIONS.md#unk-02)) it is a foot-gun. Either document it as the escape hatch
-it is, or restrict it to `0` and reject negatives.
+That is an undocumented way to switch the cap off. The CLI help does not mention it, and with
+the cap off a full page goes to the model at 4.9M pixels, past the resolution cliff
+([UNK-02](OPEN_QUESTIONS.md#unk-02)). Either document it as the escape hatch it is, or restrict
+it to `0` and reject negatives.
 
 ---
 
@@ -130,11 +126,11 @@ it is, or restrict it to `0` and reject negatives.
 ## ENH-03 — Fill the test gaps: failure recovery, CLI exit codes, vector PDF
 
 **Priority:** Medium · **Effort:** ~half a day
-**Where:** [pipeline.py:82-84](../src/supernote_export/pipeline.py#L82-L84), [cli.py:80-109](../src/supernote_export/cli.py#L80-L109), [convert.py:49-52](../src/supernote_export/convert.py#L49-L52) · **Regression net:** `tests/test_pipeline.py`, `tests/test_cli.py`, `tests/test_convert.py`
+**Where:** [pipeline.py](../src/supernote_export/pipeline.py) — `except Exception as error:`, [cli.py](../src/supernote_export/cli.py) — `return 1 if summary.failed else 0`, [convert.py](../src/supernote_export/convert.py) — `def note_to_pdf(` · **Regression Net:** `tests/test_pipeline.py`, `tests/test_cli.py`, `tests/test_convert.py`
 **Source:** internal `/code-review high` — repo review, 2026-08-10
 **Reconfirmed:** gemini-3.1-pro-high — repo review, 2026-09-01
 
-### What it is
+### What It Is
 
 Three paths have no test:
 
@@ -145,15 +141,15 @@ Three paths have no test:
 - **Vector `--pdf-mode`.** Raster is covered by the pipeline test's `%PDF-` check; the
   `vectorize=True` branch is not.
 
-### Why it matters
+### Why It Matters
 
-"One bad note must not stop a batch" is the invariant that makes the tool usable over a
-folder of real notes, and it is asserted only by reading the code. A refactor that turned the
-`except` into a re-raise would pass the whole suite.
+"One bad note must not stop a batch" is the invariant that makes the tool usable over a folder
+of real notes, and only reading the code asserts it. A refactor that turned the `except` into
+a re-raise would pass the whole suite.
 
-### Notes for the work
+### Notes For The Work
 
-The failure path is easy to drive with a `Transcriber` that raises: the fake transcriber
+The failure path is easy to drive with a `Transcriber` that raises; the fake transcriber
 pattern is already in `tests/test_pipeline.py`. `cli.main` takes an `argv` list, so it can be
 called directly and its return value asserted, with `capsys` for the summary text.
 
@@ -169,28 +165,28 @@ Related: [KI-10](KNOWN_ISSUES.md#ki-10) adds an exit path that this coverage sho
 ## ENH-04 — Make the `vlm` eval's cache check honest
 
 **Priority:** Medium · **Effort:** ~2 hours
-**Where:** `tests/test_vlm_eval.py` · **Regression net:** the eval itself, run with `pytest -m vlm`
+**Where:** [test_vlm_eval.py](../tests/test_vlm_eval.py) — `def _require_cached_model(` · **Regression Net:** the eval itself, run with `pytest -m vlm`
 **Source:** internal `/code-review high` — repo review, 2026-08-10
 
-### What it is
+### What It Is
 
 The eval skips itself when the model is not cached, so a checkout without the weights does not
 try to download tens of gigabytes. The check looks only for `config.json`, which is the first
 file Hugging Face fetches and by far the smallest.
 
-A partly cached model therefore passes the gate, and running `pytest -m vlm` starts a
-multi-gigabyte download instead of skipping.
+A partly cached model therefore passes the gate, and `pytest -m vlm` starts a multi-gigabyte
+download instead of skipping.
 
-### Why it matters
+### Why It Matters
 
 The skip is the eval's whole safety property. As written it protects the case where nothing
 has been fetched, and not the case that actually happens: an interrupted first run.
 
-### Notes for the work
+### Notes For The Work
 
-Check for the weight shards, not just the config — the `model*.safetensors` files named in
-`model.safetensors.index.json`, verified present in the snapshot directory. `huggingface_hub`
-can resolve a cached file without network access, which makes the check cheap and honest.
+Check for the weight shards, not just the config: the `model*.safetensors` files named in
+`model.safetensors.index.json`, verified present in the snapshot folder. `huggingface_hub` can
+resolve a cached file without network access, which keeps the check cheap.
 
 Constraint: the eval must keep skipping rather than failing when the model is absent. That is
 the deliberate opposite of the fixture test, which fails loudly, because the model is huge and
@@ -203,34 +199,36 @@ optional while the fixture is cheap and always there.
 ## ENH-05 — Optional YAML front matter for Dataview
 
 **Priority:** Medium · **Effort:** ~half a day
-**Where:** [writer.py:10-20](../src/supernote_export/writer.py#L10-L20), [cli.py:14-70](../src/supernote_export/cli.py#L14-L70) · **Regression net:** `tests/test_writer.py`
+**Where:** [writer.py](../src/supernote_export/writer.py) — `def build_markdown(` · **Regression Net:** `tests/test_writer.py`
 
-### What it is
+### What It Is
 
 A flag that puts YAML front matter at the top of each `.md`: source note path, capture date,
 page count, and the model that produced the transcription.
 
-### Why it matters
+### Why It Matters
 
 Obsidian's Dataview reads front matter. With it, a vault can list every note captured in a
-date range, or every note transcribed by a model you have since replaced — which is the
-question you ask when you change `--model` and want to know what to re-run.
+date range, or every note transcribed by a model you have since replaced, which is the
+question you ask when you change `--model` and want to know what to run again.
 
-The page count is `len(images)`, so that one is in hand at write time. The capture date is
-not. `naming.derive_name` returns an output *name*, and for a note renamed on the device it
-returns the stem unchanged, with no date in it at all. Decide where the date comes from:
-parse the `YYYYMMDD_HHMMSS` filename and omit the field when the stem is not a timestamp, or
-read the capture time from the notebook's own metadata through `supernotelib`, which covers
-renamed notes too.
+### Notes For The Work
 
-### Notes for the work
+The page count is `len(images)`, so it is in hand at write time. The capture date is not.
+`naming.derive_name` returns an output *name*, and for a note renamed on the device it returns
+the stem unchanged, with no date in it. Decide where the date comes from: parse the
+`YYYYMMDD_HHMMSS` filename and omit the field when the stem is not a timestamp, or read the
+capture time from the notebook's own metadata through `supernotelib`, which covers renamed
+notes too.
 
 `build_markdown` is a pure function with unit tests; the front matter belongs there, behind a
-parameter, so the tests stay simple. The values have to reach it from `pipeline.run`, which
-means widening its signature.
+parameter. The values have to reach it from `pipeline.run`, which means widening its
+signature. Keep it off by default: a vault that does not use Dataview gains nothing from a
+header on every note.
 
-Keep it off by default. A vault that does not use Dataview gains nothing from a header on
-every note, and the embed-only `--no-transcribe` output should stay minimal.
+Decide this together with [UNK-07](OPEN_QUESTIONS.md#unk-07). If provenance is recorded in the
+`.md`, front matter is one natural home for it, and then part of this header stops being
+optional.
 
 ---
 
@@ -239,11 +237,11 @@ every note, and the embed-only `--no-transcribe` output should stay minimal.
 ## ENH-06 — Stream page images instead of building them all
 
 **Priority:** Medium · **Effort:** ~3 hours
-**Where:** [convert.py:55-70](../src/supernote_export/convert.py#L55-L70), [transcribe.py:75-79](../src/supernote_export/transcribe.py#L75-L79) · **Regression net:** `tests/test_convert.py`, `tests/test_pipeline.py`
+**Where:** [convert.py](../src/supernote_export/convert.py) — `def note_to_page_images(`, [transcribe.py](../src/supernote_export/transcribe.py) — `class Transcriber(Protocol):` · **Regression Net:** `tests/test_convert.py`, `tests/test_pipeline.py`
 **Source:** gpt-5.6-sol — full-codebase review
 **Reconfirmed:** gemini-3.1-pro-high — repo review, 2026-09-01
 
-### What it is
+### What It Is
 
 `note_to_page_images` renders every page before the model sees any of them:
 
@@ -255,60 +253,103 @@ for page_number in range(notebook.get_total_pages()):
 return images
 ```
 
-The `Transcriber` protocol takes `list[Image.Image]`, which writes that choice into the
-design. An iterator would let each page be rendered, transcribed, and released in turn.
+The `Transcriber` protocol takes `list[Image.Image]`, which writes that choice into the design.
+An iterator would let each page be rendered, transcribed, and released in turn.
 
-### Why it matters
+### Why It Matters
 
 A long notebook holds every page in memory at once. At the 1.5M-pixel cap that is about 6 MB
-per page in RGB, so a 200-page notebook holds well over a gigabyte for no reason — the model
-reads one page at a time.
+per page in RGB, so a 200-page notebook holds well over a gigabyte, on a machine already
+holding a 30-billion-parameter model. The model reads one page at a time.
 
-### Notes for the work
+### Notes For The Work
 
 Changing the protocol is the real work; `transcribe_pages(images)` is the seam the whole test
 strategy rests on. An `Iterable[Image.Image]` still satisfies every current caller and keeps
-the fake transcribers in the tests working, but code that calls `len(images)` has to change —
+the fake transcribers working, but code that calls `len(images)` has to change, and
 `tests/test_pipeline.py` asserts on exactly that.
 
 Pairs with [ENH-01](#enh-01): one notebook load feeding one lazy page iterator.
 
 ---
 
-<a id="enh-07"></a>
+<a id="enh-11"></a>
 
-## ENH-07 — Skip directories named `*.note` during discovery
+## ENH-11 — Run the test suite and lint in CI
 
-**Priority:** Medium · **Effort:** ~1 hour
-**Where:** [discover.py:24-26](../src/supernote_export/discover.py#L24-L26) · **Regression net:** `tests/test_discover.py`
-**Source:** gpt-5.6-sol — full-codebase review
-**Reconfirmed:** gemini-3.1-pro-high — repo review, 2026-09-01
+**Priority:** Medium · **Effort:** ~2 hours
+**Where:** [dependabot.yml](../.github/dependabot.yml) — `package-ecosystem: "pip"`, [pyproject.toml](../pyproject.toml) — `addopts = "-m 'not vlm'"` · **Regression Net:** the workflow itself
+**Source:** internal repo review, 2026-12-02
 
-### What it is
+### What It Is
 
-`rglob` matches directories as well as files:
+A GitHub Actions workflow that runs `pytest` and `ruff format --check . && ruff check .` on
+every push and pull request. The default suite needs no model and no setup: it converts the
+committed fixture and fakes the transcriber. So it runs on a stock Linux runner with the base
+install plus `[dev]`.
 
-```python
-notes = sorted(input_path.rglob(f"*{NOTE_SUFFIX}"))
-return [(note, note.parent.relative_to(input_path)) for note in notes]
-```
+### Why It Matters
 
-A folder called `Archive.note` is returned as a note, and then fails inside `supernotelib`
-once per run. Filter on `is_file()`.
+Nothing runs the suite except a person, on a Mac, before hand-off. Three things make that gap
+matter now:
 
-### Why it matters
+- **Dependabot was added without a check to test its pull requests.** Each one would arrive
+  with no signal, and merging it means trusting an untested dependency bump.
+  [UNK-09](OPEN_QUESTIONS.md#unk-09) asks whether Dependabot does anything here at all.
+- **The supported range is a claim, not a test.** `pyproject.toml` declares Python 3.10 and
+  later. Nothing has ever run the suite on 3.10. On 2026-12-02 the suite passed on 3.13 and 3.14
+  (Linux, base install), and nothing else is known.
+- **The base install is meant to run anywhere.** A Linux runner is exactly the "PDF-only, any
+  platform" case the README promises, and the one a Mac developer never exercises.
 
-The failure is confusing rather than damaging — the batch continues, and the summary reports a
-failure for something that was never a note. But it costs a real conversion slot and an error
-line every run until the folder is renamed.
+### Notes For The Work
 
-### Notes for the work
+Use a matrix over the lowest and highest supported Python (3.10 and 3.14 today). Install with
+`uv pip install -e .[dev]`, not `[transcribe]`: MLX is Metal-only and would fail on the runner,
+and the lazy MLX import is what lets the suite run without it. The `HF_HOME` subprocess probe
+in `tests/test_transcribe.py` runs fine without MLX.
 
-Decide at the same time whether `.NOTE` should match. `NOTE_SUFFIX` is compared exactly, both
-in the single-file branch and through the `rglob` pattern, so an uppercase extension is
-rejected on macOS even though the filesystem is case-insensitive. Matching case-insensitively
-is a one-line change; leaving it strict is also defensible, since the device always writes
-lowercase.
+The `vlm` eval stays out of CI. It needs the model, which is tens of gigabytes and Apple
+Silicon only.
+
+A lockfile (`uv.lock`) is worth deciding at the same time. Dependencies are floors only
+(`mlx-vlm>=0.1.12`), so two installs a month apart can differ widely; see
+[UNK-03](OPEN_QUESTIONS.md#unk-03). Once a workflow exists, add the `github-actions` ecosystem
+to Dependabot so the workflow's own actions stay current.
+
+---
+
+<a id="enh-12"></a>
+
+## ENH-12 — Keep the version number in one place
+
+**Priority:** Medium · **Effort:** ~30 minutes
+**Where:** [package init file](../src/supernote_export/__init__.py) — `__version__ =`, [pyproject.toml](../pyproject.toml) — `name = "supernote-export"` · **Regression Net:** a test that `supernote_export.__version__` equals the installed distribution's version
+**Source:** internal repo review, 2026-12-02
+
+### What It Is
+
+The version is written twice: `version = "…"` in `pyproject.toml` and `__version__ = "…"` in
+`src/supernote_export/__init__.py`. Every release edits both by hand.
+
+### Why It Matters
+
+The two have already drifted once. Release 0.7.2 bumped `pyproject.toml` alone, and
+`__version__` read `0.1.0` until 0.7.3 fixed it (see the CHANGELOG). It is a duplication that
+has caused a real defect, which is the Medium definition.
+
+### Notes For The Work
+
+Two standard ways:
+
+- **Let hatchling read the version from the module.** Mark `version` as dynamic in `[project]`
+  and point `[tool.hatch.version]` at `src/supernote_export/__init__.py`. One literal remains,
+  in the package.
+- **Read the installed version at run time.** `__version__ = importlib.metadata.version(
+  "supernote-export")`, with `pyproject.toml` as the one literal. The editable install the
+  project already requires makes this work in development too.
+
+Either way, add a test that the two agree, so a third copy cannot creep back in.
 
 ---
 
@@ -317,28 +358,28 @@ lowercase.
 ## ENH-08 — Model comparison harness over real pages
 
 **Priority:** Low · **Effort:** ~1 day
-**Where:** `tests/test_vlm_eval.py` is the closest existing machinery
+**Where:** [test_vlm_eval.py](../tests/test_vlm_eval.py) — `EXPECTED_ANCHORS = [`
 
-### What it is
+### What It Is
 
 A script that runs the shortlisted models over the same few pages and writes their output side
 by side, so changing the default is a measurement rather than a guess. The current shortlist is
 the default `Qwen3-VL-30B-A3B-Instruct-8bit` plus the two documented alternatives,
 `olmOCR-7B-0725-8bit` and `Qwen2.5-VL-7B-Instruct-8bit`.
 
-### Why it matters
+### Why It Matters
 
-The default was chosen by running it and reading the result. That was enough to ship, but it
-means there is no record of how the alternatives compare on the handwriting this tool actually
-sees — and no way to tell whether a newer model is better without repeating the whole informal
-process.
+The default was chosen by running it and reading the result. That was enough to ship, but there
+is no record of how the alternatives compare on the handwriting this tool actually sees, and no
+way to tell whether a newer model is better without repeating the informal process.
 
-### Notes for the work
+### Notes For The Work
 
 This needs real pages, and real pages are personal, so the harness cannot ship with a corpus.
 Point it at a local folder the user supplies, and keep the committed fixture as the smoke test.
+The eval's anchor list is the closest existing machinery.
 
-It also needs each model's safe pixel cap, which cannot be read from metadata — see
+It also needs each model's safe pixel cap, which cannot be read from metadata; see
 [UNK-02](OPEN_QUESTIONS.md#unk-02). A sweep per model is part of the comparison, not a
 precondition for it.
 
@@ -349,10 +390,10 @@ precondition for it.
 ## ENH-09 — Drop the `Operating System :: MacOS` classifier
 
 **Priority:** Low · **Effort:** ~15 minutes
-**Where:** [pyproject.toml:15-20](../pyproject.toml#L15-L20)
+**Where:** [pyproject.toml](../pyproject.toml) — `"Operating System :: MacOS",`
 **Source:** gpt-5.6-sol — full-codebase review
 
-### What it is
+### What It Is
 
 The package declares itself macOS-only:
 
@@ -365,47 +406,44 @@ classifiers = [
 ]
 ```
 
-The base install is PDF-only conversion and runs anywhere. Only transcription needs macOS,
-and that is already gated behind the `[transcribe]` extra and the lazy MLX import.
+The base install is PDF-only conversion and runs anywhere. Only transcription needs macOS, and
+that is already gated behind the `[transcribe]` extra and the lazy MLX import.
 
-### Why it matters
+### Why It Matters
 
-The classifier is what a package index shows and what tooling filters on. It tells a Linux
-user the tool will not work for them, which is wrong for everything except the optional extra.
+The classifier is what a package index shows and what tooling filters on. It tells a Linux user
+the tool will not work for them, which is wrong for everything except the optional extra.
 
-### Notes for the work
+### Notes For The Work
 
 Replace it with `"Operating System :: OS Independent"`. The macOS requirement belongs in the
-extra's description and in the README's Requirements section, where it already is.
-
-Related: [KI-05](KNOWN_ISSUES.md#ki-05) is the other packaging-metadata item; both are one-line
-`pyproject.toml` edits and should ship together.
+README's Requirements section, where it already is. [ENH-11](#enh-11) would then prove the
+claim on every push.
 
 ---
 
 <a id="enh-10"></a>
 
-## ENH-10 — Share the fixture constants through `tests/conftest.py`
+## ENH-10 — Share the fixture constants through a test conftest
 
 **Priority:** Low · **Effort:** ~1 hour
-**Where:** `tests/test_pipeline.py`, `tests/test_convert.py`, `tests/test_vlm_eval.py`
+**Where:** [test_pipeline.py](../tests/test_pipeline.py) — `SAMPLE_NOTE = Path(` · **Regression Net:** the whole default suite
 **Source:** internal `/code-review high` — repo review, 2026-08-10
 **Reconfirmed:** gemini-3.1-pro-high — repo review, 2026-09-01
 
-### What it is
+### What It Is
 
-`SAMPLE_NOTE` is defined in three test modules, `SAMPLE_STEM` and `SAMPLE_PAGES` in two each.
-A `tests/conftest.py` would hold one copy.
+`SAMPLE_NOTE` is defined in three test modules (`test_pipeline.py`, `test_convert.py`,
+`test_vlm_eval.py`), `SAMPLE_STEM` and `SAMPLE_PAGES` in two each. A `conftest.py` in `tests/`
+would hold one copy.
 
-### Why it matters
+### Why It Matters
 
-The project CLAUDE.md tells anyone swapping the fixture to update `SAMPLE_STEM` and
-`SAMPLE_PAGES` in `test_pipeline.py`. That instruction is already incomplete — the same
-constants live in two other files — so following it leaves the suite broken in a way the
-instruction says it should not be.
+Swapping the fixture means finding and editing every copy. [AGENTS.md](../AGENTS.md) lists the
+three files so nobody misses one, which is a workaround for the duplication, not a fix.
 
-### Notes for the work
+### Notes For The Work
 
-Move all three to `tests/conftest.py`, as module constants or fixtures, and update the project
-CLAUDE.md's testing section to name the one place. Keep the values themselves unchanged so the
-assertions stay pinned to the committed fixture's real properties.
+Move all three to a new `conftest.py` in `tests/`, as module constants or fixtures, and update
+the testing section of [AGENTS.md](../AGENTS.md) to name the one place. Keep the values
+unchanged so the assertions stay pinned to the committed fixture's real properties.

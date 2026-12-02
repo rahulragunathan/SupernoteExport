@@ -1,13 +1,14 @@
-# CLAUDE.md — SupernoteExport
+# AGENTS.md — SupernoteExport
 
-Project instructions for this repo. The global standards in `~/.claude/CLAUDE.md`
-still apply: venv not conda, TDD, double-quoted paths, and the rest.
+Project instructions for this repo, for every coding agent. There is no `CLAUDE.md`:
+Claude Code reads this file when none exists. The owner's global standards still
+apply: a venv, never conda; TDD; double-quoted paths; and the rest.
 
 ## What this is
 
 A local CLI that turns Supernote `.note` files into an Obsidian-ready **PDF** and
-**transcribed Markdown** pair, one per note. Everything runs offline on Apple
-Silicon.
+**transcribed Markdown** pair, one per note. Transcription runs offline on Apple
+Silicon; PDF-only conversion runs anywhere.
 
 ## Architecture
 
@@ -33,16 +34,16 @@ Data flow: `.note` → a PDF for the embed, plus page PNGs → model → transcr
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the full write-up and the diagram.
 That diagram is **generated, not drawn by hand**. Edit
-`docs/architecture/build_architecture.py`, re-run it, then run the `drawio` skill's
-`validate.py` and `render_png.py`. Never hand-edit the `.drawio` XML or the PNG.
+`docs/architecture/build_architecture.py`, re-run it, then run the `drawio:create-diagram`
+skill's `validate.py` and `render_png.py`. Never hand-edit the `.drawio` XML or the PNG.
 
 ## Where a fact belongs
 
-The only docs at the repo root are `README.md`, `CLAUDE.md`, `CHANGELOG.md` and
-`LICENSE`. Every other doc lives in `docs/`. (Build and packaging files —
-`pyproject.toml`, the `requirements*.txt` pointers, `.gitignore` — stay at the root
-because their tooling requires it.) Docs split by tense, and one fact lives in
-exactly one file:
+The only docs at the repo root are `README.md`, `AGENTS.md`, `CHANGELOG.md` and
+`LICENSE`. Every other doc lives in `docs/`.
+(Build and packaging files stay at the root because their tooling requires it:
+`pyproject.toml`, the `requirements*.txt` pointers, `.gitignore`.) Docs split by
+tense, and one fact lives in exactly one file:
 
 | Tense | File | Holds |
 | ----- | ---- | ----- |
@@ -54,8 +55,8 @@ exactly one file:
 title and rating. The detail sits beside it, one entry per item, ordered by rating
 and then by ascending ID:
 
-- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — open bugs, `KI-nn`, severity
-  Critical to Low.
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — open bugs, `KI-nn`, rated by
+  severity, then likelihood.
 - [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) — candidates, `ENH-nn`, priority plus
   a rough effort.
 - [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) — unsettled questions, `UNK-nn`,
@@ -68,8 +69,11 @@ taken* below. IDs are assigned in ascending order and never reused. Each file's
 header names its next free ID.
 
 Anchors are explicit lowercase HTML — `<a id="ki-01"></a>` — not heading slugs, so a
-retitled entry keeps its link. Code links from `docs/` are relative, in the form
-`[pipeline.py:53]` pointing at `../src/supernote_export/pipeline.py#L53`.
+retitled entry keeps its link. A code reference in an entry's `**Where:**` field is a
+relative link plus a greppable fragment, never a line number:
+``[pipeline.py](../src/supernote_export/pipeline.py) — `def run(` ``. The fragment must
+occur exactly once in the file. The `project-docs` skill's roadmap check verifies this,
+along with IDs, ratings and ordering; run it after any roadmap edit.
 
 ## Key invariants — do not break
 
@@ -85,12 +89,14 @@ retitled entry keeps its link. Code links from `docs/` are relative, in the form
 - **MLX is imported inside `MlxVlmTranscriber` methods**, so `--no-transcribe` and
   the default test suite run without loading a multi-gigabyte model. `pytest -m vlm`
   is the one exception, and it loads the real model on purpose.
-- **Naming is worked out, never looked up.** It must stay reproducible across runs
-  so `--overwrite` and skip-on-rerun stay stable, so sort notes before naming and
-  never probe the disk. Names come from a **two-pass reserved set**, not a count of
-  base names: counting alone was tried and collided, because a note renamed on the
-  device to `2025-08-17-2` could claim a name the suffixer would later generate,
-  which silently skipped or overwrote the second note.
+- **Naming is worked out, never looked up.** For a given set of notes it must stay
+  reproducible across runs, so sort notes before naming and never probe the disk.
+  (Names still shift when the set of notes changes, which is `KI-01`; fixing that
+  means rewording this rule on purpose, see `UNK-07`.) Names come from a
+  **two-pass reserved set**, not a count of base names: counting alone was tried
+  and collided, because a note renamed on the device to `2025-08-17-2` could claim
+  a name the suffixer would later generate, which silently skipped or overwrote the
+  second note.
 - **A file that exists must be a file that was written in full.** `pipeline.run`
   skips a note only when both outputs are present, and `write_note_outputs` stages
   each file under a unique temp name and renames it into place. Do not reintroduce
@@ -110,11 +116,12 @@ retitled entry keeps its link. Code links from `docs/` are relative, in the form
 
 ## Environment
 
-- Develop on Python **3.13**. Not 3.14 — the dependencies have no wheels for it.
-  The package itself supports 3.10 to 3.13.
+- Develop on Python **3.13**, the version the model path has been run on.
+  `requires-python` is `>=3.10`. The base install and the default suite pass on
+  3.14; the `[transcribe]` extra on 3.14 is unverified on a Mac (`UNK-10`).
 - `uv venv --python 3.13 .venv`, then `uv pip install -e .[dev,transcribe]`. uv
   brings its own 3.13 build, so this works whether or not Homebrew's `python@3.13`
-  is installed; Homebrew's `python3` may be 3.14, which this project cannot use.
+  is installed; Homebrew's `python3` may be 3.14, which is not yet verified here.
   `python3.13 -m venv .venv` plus `pip install -r requirements-dev.txt` does the
   same thing when a 3.13 interpreter is on PATH.
 - `requirements-dev.txt` keeps `-e .[dev,transcribe]` **unquoted**. pip tolerates
@@ -167,7 +174,7 @@ retitled entry keeps its link. Code links from `docs/` are relative, in the form
   second per note, so a slow folder run is usually input I/O, not a bug.
 - `supernotelib.PdfConverter.convert(-1, ...)` renders every page and returns
   `bytes`.
-- **The pixel cap is load-bearing, not cosmetic.** A native page renders at
+- **The pixel cap protects correctness.** A native page renders at
   1920×2560, about 4.9M pixels. Above roughly 2M pixels, Qwen3-VL sometimes emits an
   *empty* generation through an immediate EOS, which silently produces embed-only
   `.md` files. `note_to_page_images` downscales with LANCZOS to `--max-pixels`,

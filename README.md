@@ -31,8 +31,9 @@ independent paths — archival PDF and transcription — fit together.
 
 ## Requirements
 
-- Python **3.10 to 3.13**. 3.13 is recommended, and 3.14 does not work because the
-  dependencies have no wheels for it.
+- Python **3.10 or later**. 3.13 is recommended, because it is the version
+  transcription has been run on. The base install also works on 3.14; transcription
+  on 3.14 is not yet verified ([UNK-10](docs/OPEN_QUESTIONS.md#unk-10)).
 - **Transcription** needs macOS on Apple Silicon, because MLX runs on Metal, plus
   about 35 GB of free disk for the default model on the first run. PDF-only
   conversion (`--no-transcribe`) runs anywhere.

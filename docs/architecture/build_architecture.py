@@ -1,13 +1,13 @@
 """Generate the SupernoteExport architecture diagram (.drawio).
 
-Run from the repo root:
+Run from the repo root, with DRAWIO set to the `drawio:create-diagram` skill's folder:
     python docs/architecture/build_architecture.py
-    python ~/.claude/skills/drawio/scripts/validate.py \
+    python "$DRAWIO/scripts/validate.py" \
         docs/architecture/supernote-export-architecture.drawio
-    python ~/.claude/skills/drawio/scripts/render_png.py \
+    python "$DRAWIO/scripts/render_png.py" \
         docs/architecture/supernote-export-architecture.drawio
 
-Conventions (see the `drawio` skill's SKILL.md): arrow colour matches its source
+Conventions (see the `drawio:create-diagram` skill's SKILL.md): arrow colour matches its source
 box; edges emitted after boxes so labels layer on top; multi-line edge labels use
 <div> (survives a draw.io Desktop round-trip, unlike \\n); dark-mode contrast via
 light-dark().
