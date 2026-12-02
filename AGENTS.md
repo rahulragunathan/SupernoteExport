@@ -1,7 +1,7 @@
 # AGENTS.md — SupernoteExport
 
-Project instructions for this repo, for every coding agent. `CLAUDE.md` holds only an
-import of this file, so Claude Code reads it too. The owner's global standards still
+Project instructions for this repo, for every coding agent. There is no `CLAUDE.md`:
+Claude Code reads this file when none exists. The owner's global standards still
 apply: a venv, never conda; TDD; double-quoted paths; and the rest.
 
 ## What this is
@@ -40,7 +40,7 @@ skill's `validate.py` and `render_png.py`. Never hand-edit the `.drawio` XML or 
 ## Where a fact belongs
 
 The only docs at the repo root are `README.md`, `AGENTS.md`, `CHANGELOG.md` and
-`LICENSE`, plus the one-line `CLAUDE.md` import. Every other doc lives in `docs/`.
+`LICENSE`. Every other doc lives in `docs/`.
 (Build and packaging files stay at the root because their tooling requires it:
 `pyproject.toml`, the `requirements*.txt` pointers, `.gitignore`.) Docs split by
 tense, and one fact lives in exactly one file:

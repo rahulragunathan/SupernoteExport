@@ -38,7 +38,7 @@ this file existed.
 ### Changed
 
 - The project instructions moved from `CLAUDE.md` to `AGENTS.md`, so every coding agent reads
-  them. `CLAUDE.md` now holds only an import of `AGENTS.md`.
+  them. There is no `CLAUDE.md` any more; Claude Code reads `AGENTS.md` when none exists.
 - The roadmap files follow the current `project-docs` templates. Code references in `Where`
   fields cite a greppable fragment instead of a line number, section headings use title case,
   and the ROADMAP `Status` section no longer carries a `Phases` subsection.
