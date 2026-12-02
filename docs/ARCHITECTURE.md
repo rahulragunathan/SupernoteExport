@@ -5,7 +5,8 @@ writes two files per note: an **archival PDF** and a **Markdown note** whose bod
 is a local vision-language-model transcription of the handwriting, with the PDF
 embedded at the bottom.
 
-Everything runs on your Mac. There is no server, no queue, and no database. The
+Everything runs locally: transcription on an Apple Silicon Mac, PDF-only conversion
+anywhere. There is no server, no queue, and no database. The
 only network call is the first transcription run, which downloads the model
 weights into the Hugging Face cache. After that, conversion works offline.
 
@@ -38,7 +39,7 @@ others.
 | Module | Job |
 | ------ | --- |
 | `cli.py` / `__main__.py` | argparse entry point. Builds a transcriber unless `--no-transcribe`, then calls `pipeline.run()`. |
-| `discover.py` | Turn `--input`, a file or a folder, into sorted `(note_path, relative_subdir)` pairs. The subdir is what mirrors the input tree under `--output`. |
+| `discover.py` | Turn `--input`, a file or a folder, into sorted `(note_path, relative_subdir)` pairs. The subdir is what mirrors the input tree under the output root. |
 | `naming.py` | Work out each output name. A `YYYYMMDD_HHMMSS` stem becomes `YYYY-MM-DD`; any other stem is kept as it is. Two notes that want one name in a folder get `-2`/`-3`. |
 | `convert.py` | Wrap `supernotelib`: `note_to_pdf()` and `note_to_page_images()`. Owns the pixel cap. |
 | `transcribe.py` | The `Transcriber` protocol, the pure `assemble_transcription()` that joins pages, and the `MlxVlmTranscriber` implementation. |
@@ -67,11 +68,11 @@ Hugging Face tool.
 The first reserves the stems you chose on the device. The second hands out
 date-derived names around them. So a name you picked is never taken by a generated
 suffix, whatever order the notes arrive in. Nothing reads the disk, and the result
-depends only on input order, so a rerun produces the same names. That is what keeps
-skip-on-rerun and `--overwrite` stable.
+depends only on input order, so a rerun over the same notes produces the same names.
 
-Names hold **within** a run. Two runs that see different notes still hand out
-different names, which is [KI-01](KNOWN_ISSUES.md#ki-01).
+Names hold only for the same set of notes. Two runs that see different notes hand
+out different names, and the skip check cannot tell, which is
+[KI-01](KNOWN_ISSUES.md#ki-01).
 
 **One bad note cannot stop a batch.** `pipeline.run()` wraps each note in
 `try/except`, records the failure in `Summary.failed`, and carries on. The CLI
@@ -141,12 +142,14 @@ Beyond the eval, the model is checked by running it and reading the result.
 
 ## Regenerating the diagram
 
-The diagram is generated, not drawn by hand, so it round-trips without diff churn:
+The diagram is generated, not drawn by hand, so it round-trips without diff churn.
+`DRAWIO` below is the folder of the `drawio:create-diagram` skill, which holds the
+validator and the renderer:
 
 ```bash
 python docs/architecture/build_architecture.py
-python ~/.claude/skills/drawio/scripts/validate.py docs/architecture/supernote-export-architecture.drawio
-python ~/.claude/skills/drawio/scripts/render_png.py docs/architecture/supernote-export-architecture.drawio
+python "$DRAWIO/scripts/validate.py" docs/architecture/supernote-export-architecture.drawio
+python "$DRAWIO/scripts/render_png.py" docs/architecture/supernote-export-architecture.drawio
 mv docs/architecture/supernote-export-architecture.drawio.png docs/architecture/supernote-export-architecture.png
 ```
 

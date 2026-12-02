@@ -18,6 +18,48 @@ this file existed.
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-02
+
+### Added
+
+- `.github/dependabot.yml`, asking for weekly pip updates. It landed after 0.7.4 (commit
+  `f16d3c3`) with no entry of its own, so it is recorded here. Whether it does anything for
+  this manifest shape is `UNK-09`.
+- From an independent review of the code on 2026-12-02: `ENH-11` (CI), `ENH-12` (one version
+  source), `KI-18` (discovery accepts folders and macOS `._` files), and four open questions.
+  `UNK-07` asks whether outputs should record which note and settings produced them, which is
+  the decision behind `KI-01`, `KI-02`, `KI-12`, `KI-13` and `KI-15`. `UNK-08` asks how bare
+  date-named links resolve in a vault, `UNK-09` asks whether Dependabot earns its place, and
+  `UNK-10` asks whether transcription works on Python 3.14.
+- Every known issue now carries a Likelihood rating, Path and Area, and a Steps To Reproduce
+  section. Every issue that does not need the model was reproduced on 0.7.4, and its steps
+  record what was observed.
+
+### Changed
+
+- The project instructions moved from `CLAUDE.md` to `AGENTS.md`, so every coding agent reads
+  them. `CLAUDE.md` now holds only an import of `AGENTS.md`.
+- The roadmap files follow the current `project-docs` templates. Code references in `Where`
+  fields cite a greppable fragment instead of a line number, section headings use title case,
+  and the ROADMAP `Status` section no longer carries a `Phases` subsection.
+- Re-rated on a fresh reading: `KI-15` (an edited note is never reconverted) rose from Medium
+  to High, and `KI-10` (a bad `--input` prints a traceback) fell from Medium to Low. Each entry
+  records why.
+- `ENH-07` became the grouped known issue `KI-18`, joined by the macOS `._` file case, because
+  a stray path makes every run exit 1.
+- `README.md` and `AGENTS.md` no longer say Python 3.14 fails. The base install and the default
+  suite pass on 3.14; transcription there is `UNK-10`.
+- `ARCHITECTURE.md` and the diagram script name the `drawio:create-diagram` skill instead of a
+  skill path that no longer exists, and `ARCHITECTURE.md` no longer says a rerun always
+  produces the same names.
+- `.gitignore` lists `.claude/`, which holds per-machine agent settings.
+
+### Removed
+
+- `KI-05`, which proposed capping `requires-python` below 3.14. Its premise no longer holds:
+  the dependencies now publish 3.14 wheels, so the cap would block a working install. The
+  remaining doubt moved to `UNK-10`.
+
 ## [0.7.4] - 2026-09-06 — Markdown lint clean-up
 
 ### Fixed
@@ -271,7 +313,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.4...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.5...main
+[0.7.5]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/rahulragunathan/SupernoteExport/compare/4372a6a...v0.7.2
