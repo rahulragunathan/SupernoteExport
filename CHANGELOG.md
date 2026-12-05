@@ -18,6 +18,28 @@ this file existed.
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-04
+
+### Added
+
+- CI: `.github/workflows/ci.yml` runs `ruff format --check`, `ruff check` and `pytest` on
+  every push to `main` and every pull request, on Ubuntu with Python 3.10 and 3.14. It installs
+  from the lockfile without `[transcribe]`, has read-only permissions, and pins each action to
+  a full commit SHA. Closes `ENH-11`. The suite passes on 3.10, the lowest supported version,
+  which nothing had run before.
+- `uv.lock`, the exact dependency set CI and development install. Users still resolve from
+  `pyproject.toml`.
+- Two enhancements, filed after 0.7.5 in PR #17 and recorded here: `ENH-13` (transcribe
+  through other model providers, local and cloud) and `ENH-14` (compare Qwen3.8-27B with
+  Qwen3-VL-30B-A3B on real handwriting).
+
+### Changed
+
+- Dependabot now updates `uv.lock` through the `uv` ecosystem, grouping minor and patch
+  updates into one weekly PR, and keeps the workflow's actions current through the
+  `github-actions` ecosystem. Under `pip`, with floor-only versions and no lockfile, it had run
+  weekly since it was added and never opened a PR. Closes `UNK-09`.
+
 ## [0.7.5] - 2026-12-02
 
 ### Added
@@ -313,7 +335,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.5...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.6...main
+[0.7.6]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.2...v0.7.3

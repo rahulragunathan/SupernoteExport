@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest and highest Python that pyproject.toml supports.
+        python-version: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # No [transcribe] extra: MLX is Metal-only and does not install on Linux. The lazy
+      # MLX import is what lets the default suite run without it.
+      - name: Install from the lockfile
+        run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
+
+      - name: Check formatting
+        run: uv run --no-sync ruff format --check .
+
+      - name: Lint
+        run: uv run --no-sync ruff check .
+
+      # pyproject.toml deselects the `vlm` eval by default, so it never runs here.
+      - name: Test
+        run: uv run --no-sync pytest

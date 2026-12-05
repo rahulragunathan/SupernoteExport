@@ -23,7 +23,8 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-04 (ENH-13 and ENH-14 added: other model providers, and a Qwen3.8 comparison)
+**Last Updated**: 2026-12-04 (ENH-11 and UNK-09 closed by CI and the lockfile in 0.7.6;
+ENH-13 and ENH-14 added: other model providers, and a Qwen3.8 comparison)
 
 ## Status
 
@@ -69,7 +70,6 @@ Highest priority first. Priority definitions and full detail in [ENHANCEMENTS.md
 | [ENH-04](ENHANCEMENTS.md#enh-04) | Make the `vlm` eval's cache check honest | Medium | ~2 hours |
 | [ENH-05](ENHANCEMENTS.md#enh-05) | Optional YAML front matter for Dataview | Medium | ~half a day |
 | [ENH-06](ENHANCEMENTS.md#enh-06) | Stream page images instead of building them all | Medium | ~3 hours |
-| [ENH-11](ENHANCEMENTS.md#enh-11) | Run the test suite and lint in CI | Medium | ~2 hours |
 | [ENH-12](ENHANCEMENTS.md#enh-12) | Keep the version number in one place | Medium | ~30 minutes |
 | [ENH-13](ENHANCEMENTS.md#enh-13) | Transcribe through other model providers, local and cloud | Medium | ~2 days |
 | [ENH-14](ENHANCEMENTS.md#enh-14) | Compare Qwen3.8-27B with Qwen3-VL-30B-A3B on real handwriting | Medium | ~half a day |
@@ -85,7 +85,6 @@ reasoning behind each in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
 | ID | Question | Kind |
 | --- | -------- | ---- |
 | [UNK-07](OPEN_QUESTIONS.md#unk-07) | Should each output record which note and settings produced it? | Decision |
-| [UNK-09](OPEN_QUESTIONS.md#unk-09) | Is Dependabot worth keeping without CI or a lockfile? | Decision |
 | [UNK-01](OPEN_QUESTIONS.md#unk-01) | Do planned names collide under macOS case and Unicode folding? | Verification |
 | [UNK-08](OPEN_QUESTIONS.md#unk-08) | Do bare date-named links resolve to the right file in a vault? | Verification |
 | [UNK-10](OPEN_QUESTIONS.md#unk-10) | Does the `[transcribe]` install work on Python 3.14? | Verification |

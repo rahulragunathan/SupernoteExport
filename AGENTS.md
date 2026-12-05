@@ -42,7 +42,7 @@ skill's `validate.py` and `render_png.py`. Never hand-edit the `.drawio` XML or 
 The only docs at the repo root are `README.md`, `AGENTS.md`, `CHANGELOG.md` and
 `LICENSE`. Every other doc lives in `docs/`.
 (Build and packaging files stay at the root because their tooling requires it:
-`pyproject.toml`, the `requirements*.txt` pointers, `.gitignore`.) Docs split by
+`pyproject.toml`, `uv.lock`, the `requirements*.txt` pointers, `.gitignore`.) Docs split by
 tense, and one fact lives in exactly one file:
 
 | Tense | File | Holds |
@@ -135,7 +135,11 @@ along with IDs, ratings and ordering; run it after any roadmap edit.
   the tests exercise the installed artifact, so a packaging bug fails the suite
   instead of hiding behind a working-directory import.
 - **Dependencies live only in `pyproject.toml`.** Version constraints belong in
-  `[project]`. The `requirements*.txt` files are thin `-e .` pointers. `mlx-vlm` is
+  `[project]`. The `requirements*.txt` files are thin `-e .` pointers. `uv.lock` is
+  not a second list: it records the exact set CI tests, resolved from
+  `pyproject.toml`. After editing dependencies, run `uv lock` and commit both files;
+  CI's `uv sync --locked` fails if they disagree. The lock constrains CI and
+  development only. Users still resolve from `pyproject.toml`. `mlx-vlm` is
   the optional `[transcribe]` extra, and it is Metal-only, so the base install works
   on any platform — which matches the lazy MLX import.
 - The build backend is **hatchling**, and
@@ -166,6 +170,11 @@ along with IDs, ratings and ordering; run it after any roadmap edit.
   text.
 - Before hand-off: `pytest` green, then `ruff format .` and `ruff check .`. The
   `vlm` eval is separate and manual, not part of that gate.
+- CI (`.github/workflows/ci.yml`) runs the same gate on every push to `main` and
+  every pull request: Ubuntu, Python 3.10 and 3.14, installed from `uv.lock`
+  without `[transcribe]`. So it proves the base install and the default suite, never
+  the model path. Dependabot opens one grouped weekly PR when the locked set moves,
+  and one for the workflow's SHA-pinned actions.
 
 ## Gotchas
 

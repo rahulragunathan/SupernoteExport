@@ -84,31 +84,6 @@ nothing" wins, the four local fixes are bounded work, and KI-01 needs its own an
 
 ---
 
-<a id="unk-09"></a>
-
-## UNK-09 — Is Dependabot worth keeping without CI or a lockfile?
-
-**Kind:** Decision
-**Where:** [dependabot.yml](../.github/dependabot.yml) — `interval: "weekly"`
-**Source:** internal repo review, 2026-12-02
-
-`.github/dependabot.yml` asks for weekly pip updates from the repository root. The manifests
-there are `pyproject.toml`, which sets floors only (`supernotelib>=0.6.0`, `Pillow>=10.0.0`,
-`mlx-vlm>=0.1.12`), and two requirements files that hold nothing but `-e .` pointers. There is
-no lockfile.
-
-With floors only, every new release already satisfies the range. So Dependabot may have
-nothing to propose. If it proposes raising floors instead, each pull request arrives with no CI
-run to test it ([ENH-11](ENHANCEMENTS.md#enh-11)). Which of the two happens has not been
-observed. The file also still carries the GitHub template's comment header.
-
-**What Settles It:** decide what Dependabot is for. Either remove it, or keep it with a job it
-can do: pair it with CI and a lockfile, so a Dependabot pull request means "the locked set
-moved and the suite still passes", and add the `github-actions` ecosystem once a workflow
-exists. Watching it for a few weeks first would show which behavior the current file produces.
-
----
-
 <a id="unk-01"></a>
 
 ## UNK-01 — Do planned names collide under macOS case and Unicode folding?
@@ -203,8 +178,8 @@ rather than applied.
 **What Settles It:** on an Apple Silicon Mac, create a 3.14 environment, install
 `.[dev,transcribe]`, and run `pytest` and `pytest -m vlm`. If both pass, update the Python lines
 in [README.md](../README.md) and [AGENTS.md](../AGENTS.md) and close this. If either fails,
-file a known issue naming the failing dependency. [ENH-11](ENHANCEMENTS.md#enh-11) would keep
-the base half proven on every push.
+file a known issue naming the failing dependency. CI already runs the base install and the
+default suite on 3.14, on Ubuntu, so only the `[transcribe]` half is open.
 
 ---
 
@@ -245,9 +220,9 @@ of [ENH-08](ENHANCEMENTS.md#enh-08).
 **Where:** [transcribe.py](../src/supernote_export/transcribe.py) — `from mlx_vlm import generate`, [pyproject.toml](../pyproject.toml) — `mlx-vlm>=0.1.12`
 
 `MlxVlmTranscriber` calls `load`, `load_config`, `apply_chat_template` and `generate`. Those
-were written against mlx-vlm 0.6.5 and last confirmed on 0.6.10. On 2026-12-02 a fresh resolve
-picks 0.8.2, which nobody has run this code against. `pyproject.toml` requires only
-`mlx-vlm>=0.1.12`, so any release can arrive on a new install.
+were written against mlx-vlm 0.6.5 and last confirmed on 0.6.10. `uv.lock` pins 0.8.3 for
+development installs, and nobody has run this code against it. `pyproject.toml` requires only
+`mlx-vlm>=0.1.12`, so a user's install can still pick up any release.
 
 The API does not always mean what it appears to: `load(**kwargs)` does not pass processor
 arguments through, because mlx-vlm rebuilds the image processor from
@@ -258,10 +233,10 @@ Accepted because the surface is small and isolated. Every call sits in one class
 so a break stays inside `transcribe.py`, and the `Transcriber` protocol means the rest of the
 pipeline does not move.
 
-**What Settles It:** a break in a real run, or a decision to lock dependencies. The `vlm` eval
-is the detector, and it is opt-in, so a break will show up in a real run first. A lockfile
-([ENH-11](ENHANCEMENTS.md#enh-11)) would turn "whatever is newest" into "the set last tested".
-Running `pytest -m vlm` against 0.8.2 is the cheap next step.
+**What Settles It:** a break in a real run. The `vlm` eval is the detector, and it is opt-in,
+so a break will show up in a real run first. The lockfile shows when `mlx-vlm` moves, since
+Dependabot opens a PR for it, but CI cannot install MLX, so that PR's green run says nothing
+about this class. Running `pytest -m vlm` against the locked 0.8.3 is the cheap next step.
 
 ---
 
