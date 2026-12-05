@@ -170,6 +170,18 @@ things are unverified:
   day then shares a base name with the daily note, and an existing `[[2025-08-17]]` link may
   now be ambiguous or resolve to a converted note.
 
+**What is known.** Obsidian does not document how it picks among same-named files. Tools that
+reimplement its resolver describe the same order: a name that is unique in the vault wins; then
+an explicit path in the link; then a candidate in the linking note's own folder; then the
+shortest path ([trip2g](https://trip2g.com/dev/obsidian_links),
+[vault-mcp-server PR #486](https://github.com/KingOfKalk/obsidian-plugin-vault-mcp-server/pull/486)).
+Searched on 2026-12-04; none of it is Obsidian's own source. If that order holds:
+
+- **The embed is safe.** The PDF always sits in the same folder as its `.md`.
+- **Daily notes are at risk.** A bare `[[2025-08-17]]` written in a third folder falls through
+  to "shortest path". A converted note in a shallower folder than the daily notes would win,
+  and the link would open the wrong file.
+
 **What Settles It:** a manual check in a scratch vault holding two folders with a same-named
 pair each, plus a daily note of the same date. If both resolve correctly, record the result in
 the README and close this. If not, the options are a folder-relative Markdown link (no inline
