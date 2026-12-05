@@ -23,7 +23,7 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-04 (ENH-13 added: transcription through other model providers)
+**Last Updated**: 2026-12-04 (ENH-13 and ENH-14 added: other model providers, and a Qwen3.8 comparison)
 
 ## Status
 
@@ -72,6 +72,7 @@ Highest priority first. Priority definitions and full detail in [ENHANCEMENTS.md
 | [ENH-11](ENHANCEMENTS.md#enh-11) | Run the test suite and lint in CI | Medium | ~2 hours |
 | [ENH-12](ENHANCEMENTS.md#enh-12) | Keep the version number in one place | Medium | ~30 minutes |
 | [ENH-13](ENHANCEMENTS.md#enh-13) | Transcribe through other model providers, local and cloud | Medium | ~2 days |
+| [ENH-14](ENHANCEMENTS.md#enh-14) | Compare Qwen3.8-27B with Qwen3-VL-30B-A3B on real handwriting | Medium | ~half a day |
 | [ENH-08](ENHANCEMENTS.md#enh-08) | Model comparison harness over real pages | Low | ~1 day |
 | [ENH-09](ENHANCEMENTS.md#enh-09) | Drop the `Operating System :: MacOS` classifier | Low | ~15 minutes |
 | [ENH-10](ENHANCEMENTS.md#enh-10) | Share the fixture constants through a test conftest | Low | ~1 hour |

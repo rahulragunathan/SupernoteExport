@@ -8,7 +8,7 @@ CHANGELOG entry that closes it. How an entry enters, ships or is dropped is in
 [ROADMAP.md](ROADMAP.md).
 
 **IDs are assigned in ascending order and never reused**, including after an entry is
-deleted. The next free ID is **ENH-14**. ENH-07 moved to [KI-18](KNOWN_ISSUES.md#ki-18) on
+deleted. The next free ID is **ENH-15**. ENH-07 moved to [KI-18](KNOWN_ISSUES.md#ki-18) on
 2026-12-02.
 
 Entries are ordered by priority, then by ascending ID. Nothing here is scheduled.
@@ -404,9 +404,58 @@ and one for Anthropic. The in-process MLX path stays the default.
   own terms. Keep the pre-render downscale in `convert.py` for every provider.
 - **Lazy imports carry over.** An HTTP client must not become a base dependency for PDF-only
   users: put each provider behind its own extra, as `[transcribe]` does for MLX.
-- **The mlx-vlm path may already run Qwen3.8.** The installed `mlx-vlm` 0.6.10 has a `qwen3_5`
-  model module. Trying `--model lmstudio-community/Qwen3.8-27B-MLX-6bit` with no code change is
-  a cheap first check, but thinking mode is the likely snag there too.
+- **Whether Qwen3.8 is good enough to be the one model** is [ENH-14](#enh-14), which can run
+  before this work.
+
+---
+
+<a id="enh-14"></a>
+
+## ENH-14 — Compare Qwen3.8-27B with Qwen3-VL-30B-A3B on real handwriting
+
+**Priority:** Medium · **Effort:** ~half a day
+**Where:** [transcribe.py](../src/supernote_export/transcribe.py) — `DEFAULT_MODEL = "` · **Regression Net:** `tests/test_vlm_eval.py`
+**Source:** owner request, 2026-12-04
+
+### What It Is
+
+Run both models over the same handwritten pages and compare the transcriptions:
+
+- **Current default:** `mlx-community/Qwen3-VL-30B-A3B-Instruct-8bit`, a mixture-of-experts
+  model with about 3B parameters active per token, 33.5 GB on disk.
+- **Candidate:** `lmstudio-community/Qwen3.8-27B-MLX-6bit`, the owner's Rapid-MLX chat model.
+  It is dense, 22.8 GB on disk, and its checkpoint carries a vision tower (`qwen3_5`
+  architecture).
+
+Record per model: accuracy read against the page, `[?]` count, empty or truncated pages,
+seconds per page, and peak memory.
+
+### Why It Matters
+
+If Qwen3.8 transcribes as well, it can replace the default. That frees 33.5 GB of disk and
+means one model for chat and transcription, not two competing for memory.
+
+Published benchmarks favor Qwen3.8 where the two overlap: RealWorldQA 85.9 against 73.7,
+CharXiv reasoning 83.7 against 48.9, MathVision 90.0 against 60.2. But the Qwen3.8 numbers are
+probably in thinking mode, and no benchmark covers handwriting, which is all this tool reads.
+Speed likely goes the other way, since a dense 27B model uses all its weights on every token.
+
+### Notes For The Work
+
+- **The mlx-vlm path may already run it.** The installed `mlx-vlm` 0.6.10 has a `qwen3_5`
+  model module, so try `--model lmstudio-community/Qwen3.8-27B-MLX-6bit` with no code change
+  first.
+- **Thinking mode is the likely snag.** Qwen3.8 thinks by default. Reasoning text could fill the
+  4096-token cap per page ([KI-04](KNOWN_ISSUES.md#ki-04)) or land in the Markdown. Check the
+  raw output, and if it thinks, pass `enable_thinking=False` through the chat template.
+- **Re-check the pixel cap.** The 1.5M default protects Qwen3-VL from an empty-output cliff
+  ([UNK-02](OPEN_QUESTIONS.md#unk-02)). Qwen3.8's cliff is unknown, so sweep a few caps.
+- **Use real pages, not only the fixture.** The committed fixture is the smoke test. Real pages
+  are personal, so they stay in a local folder and out of the repo, as for
+  [ENH-08](#enh-08), which is the general harness this one-off comparison could seed.
+- **Run one model at a time.** Stop any Rapid-MLX server first: both models need 20–35 GB.
+- **If Qwen3.8 wins,** changing `DEFAULT_MODEL` is its own bounded change: README's options
+  table, the `vlm` eval's anchors and AGENTS.md's pixel-cap gotcha all name the current model.
 
 ---
 
