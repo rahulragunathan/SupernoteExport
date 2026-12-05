@@ -73,6 +73,13 @@ uv venv --python 3.13 .venv
 uv pip install -e .[dev,transcribe]
 ```
 
+To install the locked versions from `uv.lock` instead (CI tests the same set, apart from the
+transcription extra, which needs a Mac):
+
+```bash
+uv sync --extra dev --extra transcribe
+```
+
 ## Usage
 
 ```bash

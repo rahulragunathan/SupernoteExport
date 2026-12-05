@@ -273,52 +273,6 @@ Pairs with [ENH-01](#enh-01): one notebook load feeding one lazy page iterator.
 
 ---
 
-<a id="enh-11"></a>
-
-## ENH-11 — Run the test suite and lint in CI
-
-**Priority:** Medium · **Effort:** ~2 hours
-**Where:** [dependabot.yml](../.github/dependabot.yml) — `package-ecosystem: "pip"`, [pyproject.toml](../pyproject.toml) — `addopts = "-m 'not vlm'"` · **Regression Net:** the workflow itself
-**Source:** internal repo review, 2026-12-02
-
-### What It Is
-
-A GitHub Actions workflow that runs `pytest` and `ruff format --check . && ruff check .` on
-every push and pull request. The default suite needs no model and no setup: it converts the
-committed fixture and fakes the transcriber. So it runs on a stock Linux runner with the base
-install plus `[dev]`.
-
-### Why It Matters
-
-Nothing runs the suite except a person, on a Mac, before hand-off. Three things make that gap
-matter now:
-
-- **Dependabot was added without a check to test its pull requests.** Each one would arrive
-  with no signal, and merging it means trusting an untested dependency bump.
-  [UNK-09](OPEN_QUESTIONS.md#unk-09) asks whether Dependabot does anything here at all.
-- **The supported range is a claim, not a test.** `pyproject.toml` declares Python 3.10 and
-  later. Nothing has ever run the suite on 3.10. On 2026-12-02 the suite passed on 3.13 and 3.14
-  (Linux, base install), and nothing else is known.
-- **The base install is meant to run anywhere.** A Linux runner is exactly the "PDF-only, any
-  platform" case the README promises, and the one a Mac developer never exercises.
-
-### Notes For The Work
-
-Use a matrix over the lowest and highest supported Python (3.10 and 3.14 today). Install with
-`uv pip install -e .[dev]`, not `[transcribe]`: MLX is Metal-only and would fail on the runner,
-and the lazy MLX import is what lets the suite run without it. The `HF_HOME` subprocess probe
-in `tests/test_transcribe.py` runs fine without MLX.
-
-The `vlm` eval stays out of CI. It needs the model, which is tens of gigabytes and Apple
-Silicon only.
-
-A lockfile (`uv.lock`) is worth deciding at the same time. Dependencies are floors only
-(`mlx-vlm>=0.1.12`), so two installs a month apart can differ widely; see
-[UNK-03](OPEN_QUESTIONS.md#unk-03). Once a workflow exists, add the `github-actions` ecosystem
-to Dependabot so the workflow's own actions stay current.
-
----
-
 <a id="enh-12"></a>
 
 ## ENH-12 — Keep the version number in one place
@@ -523,8 +477,8 @@ the tool will not work for them, which is wrong for everything except the option
 ### Notes For The Work
 
 Replace it with `"Operating System :: OS Independent"`. The macOS requirement belongs in the
-README's Requirements section, where it already is. [ENH-11](#enh-11) would then prove the
-claim on every push.
+README's Requirements section, where it already is. CI already runs the base install on
+Ubuntu, so the claim is tested on every push.
 
 ---
 
