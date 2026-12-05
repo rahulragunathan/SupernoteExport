@@ -115,9 +115,11 @@ notes are read.
 (`[3/12] Converting …`), followed by a summary at the end.
 
 **Exit codes.** `0` when every note converted or was skipped, `1` when at least one
-note failed (the rest of the batch still runs), and `2` when the run could not
-start: the input does not exist or is not a `.note` file, or transcription was
-asked for without the `[transcribe]` extra installed.
+note failed, and `2` when the run could not start: the input does not exist or is
+not a `.note` file, or transcription was asked for without the `[transcribe]` extra
+installed. One failed note does not stop the rest of the batch. A model that cannot
+load does: the run stops at the first note, reports the error once, and counts the
+remaining notes as not attempted (exit `1`).
 
 ### Other models
 

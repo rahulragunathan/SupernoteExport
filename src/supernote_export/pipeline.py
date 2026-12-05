@@ -10,7 +10,7 @@ from . import convert
 from .convert import DEFAULT_MAX_PIXELS
 from .discover import discover_notes
 from .naming import plan_output_names
-from .transcribe import Transcriber
+from .transcribe import Transcriber, TranscriberLoadError
 from .writer import build_markdown, write_note_outputs
 
 # Called once per note as the batch progresses: (index, total, note_path, status),
@@ -25,6 +25,10 @@ class Summary:
     converted: list[Path] = field(default_factory=list)
     skipped: list[Path] = field(default_factory=list)
     failed: list[tuple[Path, str]] = field(default_factory=list)
+    # Set when a TranscriberLoadError stopped the batch. Its message is in the last
+    # entry of `failed`, and the notes after it are in `not_attempted`.
+    stopped: bool = False
+    not_attempted: list[Path] = field(default_factory=list)
 
 
 def run(
@@ -41,7 +45,9 @@ def run(
 
     A note is skipped when both of its outputs (``.md`` and ``.pdf``) already
     exist, unless ``overwrite``; a half-written pair is converted again. A single
-    failing note is recorded and the batch continues. Transcription runs only when
+    failing note is recorded and the batch continues, except for a
+    ``TranscriberLoadError``: a model that cannot load would fail every later note
+    too, so the batch stops there (see ``Summary.stopped``). Transcription runs only when
     a ``transcriber`` is supplied. ``on_progress``, if given, is called once per note
     (see ``ProgressCallback``) — before the slow conversion, so a caller can show a
     live per-note line during long batches.
@@ -79,6 +85,11 @@ def run(
             markdown = build_markdown(transcription, f"{name}.pdf")
             write_note_outputs(out_dir, name, pdf_bytes, markdown)
             summary.converted.append(md_path)
+        except TranscriberLoadError as error:
+            summary.failed.append((note_path, repr(error)))
+            summary.stopped = True
+            summary.not_attempted = [note for note, _, _ in planned[index:]]
+            break
         except Exception as error:  # noqa: BLE001 — one bad note must not abort the batch
             summary.failed.append((note_path, repr(error)))
     return summary

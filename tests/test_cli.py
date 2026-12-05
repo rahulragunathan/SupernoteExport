@@ -5,6 +5,7 @@ import pytest
 
 from supernote_export import cli
 from supernote_export.cli import _print_progress, build_parser, main
+from supernote_export.pipeline import Summary
 
 
 def _parse(*argv):
@@ -91,3 +92,16 @@ def test_no_transcribe_does_not_need_the_extra(tmp_path, monkeypatch):
     _no_mlx_vlm(monkeypatch)
     code = main(["--input", str(tmp_path), "--output", str(tmp_path / "out"), "--no-transcribe"])
     assert code == 0
+
+
+def test_summary_reports_a_stopped_batch_once(capsys):
+    summary = Summary(
+        failed=[(Path("a.note"), "TranscriberLoadError('Could not load model x')")],
+        not_attempted=[Path("b.note"), Path("c.note")],
+        stopped=True,
+    )
+    cli._print_summary(summary)
+    out = capsys.readouterr()
+    assert "2 not attempted" in out.out
+    assert out.err.count("Could not load model x") == 1
+    assert "Stopped" in out.err

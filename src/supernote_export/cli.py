@@ -79,12 +79,19 @@ def _print_progress(current: int, total: int, note_path: Path, status: str) -> N
 
 
 def _print_summary(summary: Summary) -> None:
+    not_attempted = f", {len(summary.not_attempted)} not attempted" if summary.stopped else ""
     print(
         f"\nDone: {len(summary.converted)} converted, "
-        f"{len(summary.skipped)} skipped, {len(summary.failed)} failed."
+        f"{len(summary.skipped)} skipped, {len(summary.failed)} failed{not_attempted}."
     )
     for note_path, error in summary.failed:
         print(f"  FAILED {note_path}: {error}", file=sys.stderr)
+    if summary.stopped:
+        # The FAILED line above already carries the load error, so it is not repeated.
+        print(
+            "Stopped: the model could not load, so the remaining notes were not attempted.",
+            file=sys.stderr,
+        )
 
 
 # The exit code for a run that stops before the batch starts, as argparse uses for usage errors.

@@ -17,6 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 from supernote_export.pipeline import run
+from supernote_export.transcribe import TranscriberLoadError
 
 SAMPLE_NOTE = Path(__file__).parent / "fixtures" / "20260717_012708.note"
 SAMPLE_STEM = "2026-07-17"
@@ -108,3 +109,48 @@ def test_missing_markdown_forces_reconversion_without_overwrite(tmp_path):
 
     assert not second.skipped
     assert (tmp_path / f"{SAMPLE_STEM}.md").exists()
+
+
+# --- A model that cannot load stops the batch; an ordinary note failure does not (KI-09) ---
+
+
+class RaisingTranscriber:
+    """Raises the given error on every call and counts the calls."""
+
+    def __init__(self, error: Exception) -> None:
+        self.error = error
+        self.calls = 0
+
+    def transcribe_pages(self, images: list[Image.Image]) -> str:
+        self.calls += 1
+        raise self.error
+
+
+def _three_notes(tmp_path: Path) -> Path:
+    """Three copies of the fixture in their own folders, so each is a separate note."""
+    root = tmp_path / "in"
+    for folder in ("a", "b", "c"):
+        (root / folder).mkdir(parents=True)
+        (root / folder / SAMPLE_NOTE.name).write_bytes(SAMPLE_NOTE.read_bytes())
+    return root
+
+
+def test_a_load_failure_stops_the_batch_after_the_first_note(tmp_path):
+    fake = RaisingTranscriber(TranscriberLoadError("Could not load model x"))
+    summary = run(_three_notes(tmp_path), tmp_path / "out", transcriber=fake)
+
+    assert fake.calls == 1
+    assert len(summary.failed) == 1
+    assert len(summary.not_attempted) == 2
+    assert summary.stopped is True
+    assert not list((tmp_path / "out").rglob("*.*"))
+
+
+def test_an_ordinary_note_failure_does_not_stop_the_batch(tmp_path):
+    fake = RaisingTranscriber(RuntimeError("bad page"))
+    summary = run(_three_notes(tmp_path), tmp_path / "out", transcriber=fake)
+
+    assert fake.calls == 3
+    assert len(summary.failed) == 3
+    assert summary.not_attempted == []
+    assert summary.stopped is False
