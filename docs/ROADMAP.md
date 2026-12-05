@@ -23,9 +23,7 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-02 (standards pass and independent review: Likelihood ratings and
-reproduction steps on every issue, KI-05 replaced by UNK-10, ENH-07 moved to KI-18, two
-enhancements and four questions added)
+**Last Updated**: 2026-12-04 (ENH-13 added: transcription through other model providers)
 
 ## Status
 
@@ -73,6 +71,7 @@ Highest priority first. Priority definitions and full detail in [ENHANCEMENTS.md
 | [ENH-06](ENHANCEMENTS.md#enh-06) | Stream page images instead of building them all | Medium | ~3 hours |
 | [ENH-11](ENHANCEMENTS.md#enh-11) | Run the test suite and lint in CI | Medium | ~2 hours |
 | [ENH-12](ENHANCEMENTS.md#enh-12) | Keep the version number in one place | Medium | ~30 minutes |
+| [ENH-13](ENHANCEMENTS.md#enh-13) | Transcribe through other model providers, local and cloud | Medium | ~2 days |
 | [ENH-08](ENHANCEMENTS.md#enh-08) | Model comparison harness over real pages | Low | ~1 day |
 | [ENH-09](ENHANCEMENTS.md#enh-09) | Drop the `Operating System :: MacOS` classifier | Low | ~15 minutes |
 | [ENH-10](ENHANCEMENTS.md#enh-10) | Share the fixture constants through a test conftest | Low | ~1 hour |
