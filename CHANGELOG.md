@@ -18,6 +18,15 @@ this file existed.
 
 ## [Unreleased]
 
+## [0.7.7] - 2026-12-04
+
+### Changed
+
+- Transcription is verified on Python 3.14 and on `mlx-vlm` 0.8.3. On an Apple Silicon Mac,
+  the locked `.[dev,transcribe]` install passed `pytest` and `pytest -m vlm` under both 3.13
+  and 3.14. `README.md` and `AGENTS.md` no longer call 3.14 unverified. Closes `UNK-10`.
+  `UNK-03` stays open as a risk, now with 0.8.3 confirmed.
+
 ## [0.7.6] - 2026-12-04
 
 ### Added
@@ -335,7 +344,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.6...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.7...main
+[0.7.7]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.3...v0.7.4

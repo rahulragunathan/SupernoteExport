@@ -154,35 +154,6 @@ preview, the same trade-off as [KI-07](KNOWN_ISSUES.md#ki-07)) or an opt-in name
 
 ---
 
-<a id="unk-10"></a>
-
-## UNK-10 — Does the `[transcribe]` install work on Python 3.14?
-
-**Kind:** Verification
-**Where:** [pyproject.toml](../pyproject.toml) — `requires-python = ">=3.10"`
-**Source:** internal repo review, 2026-12-02 (replaces KI-05)
-
-The docs used to say 3.14 does not work because the dependencies have no wheels for it, and
-KI-05 proposed capping `requires-python` below 3.14. That premise is out of date. On
-2026-12-02:
-
-- The base install (`supernotelib` 0.7.3, `Pillow` 13.0.0) installed on Python 3.14 on Linux,
-  converted the fixture, and passed the default suite: 48 passed.
-- A wheels-only resolution of `mlx-vlm>=0.1.12` for macOS 15 on Apple Silicon, Python 3.14,
-  succeeds with `mlx` 0.32.5 and `mlx-vlm` 0.8.2: the same set it picks for 3.13.
-
-What is not proven is an actual install and a transcription run on a Mac under 3.14. A cap
-below 3.14 would now block an install that very likely works, so KI-05's fix was withdrawn
-rather than applied.
-
-**What Settles It:** on an Apple Silicon Mac, create a 3.14 environment, install
-`.[dev,transcribe]`, and run `pytest` and `pytest -m vlm`. If both pass, update the Python lines
-in [README.md](../README.md) and [AGENTS.md](../AGENTS.md) and close this. If either fails,
-file a known issue naming the failing dependency. CI already runs the base install and the
-default suite on 3.14, on Ubuntu, so only the `[transcribe]` half is open.
-
----
-
 <a id="unk-02"></a>
 
 ## UNK-02 — Is a 1.5M-pixel cap safe for models other than Qwen3-VL?
@@ -220,8 +191,8 @@ of [ENH-08](ENHANCEMENTS.md#enh-08).
 **Where:** [transcribe.py](../src/supernote_export/transcribe.py) — `from mlx_vlm import generate`, [pyproject.toml](../pyproject.toml) — `mlx-vlm>=0.1.12`
 
 `MlxVlmTranscriber` calls `load`, `load_config`, `apply_chat_template` and `generate`. Those
-were written against mlx-vlm 0.6.5 and last confirmed on 0.6.10. `uv.lock` pins 0.8.3 for
-development installs, and nobody has run this code against it. `pyproject.toml` requires only
+were written against mlx-vlm 0.6.5. On 2026-12-04 the `vlm` eval passed on 0.6.10 and on
+0.8.3, the version `uv.lock` pins, under Python 3.13 and 3.14. `pyproject.toml` requires only
 `mlx-vlm>=0.1.12`, so a user's install can still pick up any release.
 
 The API does not always mean what it appears to: `load(**kwargs)` does not pass processor
@@ -236,7 +207,8 @@ pipeline does not move.
 **What Settles It:** a break in a real run. The `vlm` eval is the detector, and it is opt-in,
 so a break will show up in a real run first. The lockfile shows when `mlx-vlm` moves, since
 Dependabot opens a PR for it, but CI cannot install MLX, so that PR's green run says nothing
-about this class. Running `pytest -m vlm` against the locked 0.8.3 is the cheap next step.
+about this class. Run `pytest -m vlm` on a Mac before merging a Dependabot PR that moves
+`mlx-vlm`.
 
 ---
 

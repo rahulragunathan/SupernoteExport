@@ -116,13 +116,11 @@ along with IDs, ratings and ordering; run it after any roadmap edit.
 
 ## Environment
 
-- Develop on Python **3.13**, the version the model path has been run on.
-  `requires-python` is `>=3.10`. The base install and the default suite pass on
-  3.14; the `[transcribe]` extra on 3.14 is unverified on a Mac (`UNK-10`).
+- Develop on Python **3.13** or **3.14**; the model path has been run on both, on
+  mlx-vlm 0.8.3 from `uv.lock`. `requires-python` is `>=3.10`, and CI covers 3.10.
 - `uv venv --python 3.13 .venv`, then `uv pip install -e .[dev,transcribe]`. uv
   brings its own 3.13 build, so this works whether or not Homebrew's `python@3.13`
-  is installed; Homebrew's `python3` may be 3.14, which is not yet verified here.
-  `python3.13 -m venv .venv` plus `pip install -r requirements-dev.txt` does the
+  is installed. `python3.13 -m venv .venv` plus `pip install -r requirements-dev.txt` does the
   same thing when a 3.13 interpreter is on PATH.
 - `requirements-dev.txt` keeps `-e .[dev,transcribe]` **unquoted**. pip tolerates
   the quotes; uv's requirements parser rejects them.
