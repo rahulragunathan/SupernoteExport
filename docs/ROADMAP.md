@@ -23,8 +23,7 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-04 (ENH-11 and UNK-09 closed by CI and the lockfile in 0.7.6;
-ENH-13 and ENH-14 added: other model providers, and a Qwen3.8 comparison)
+**Last Updated**: 2026-12-04 (UNK-10 closed: transcription verified on Python 3.14)
 
 ## Status
 
@@ -87,7 +86,6 @@ reasoning behind each in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
 | [UNK-07](OPEN_QUESTIONS.md#unk-07) | Should each output record which note and settings produced it? | Decision |
 | [UNK-01](OPEN_QUESTIONS.md#unk-01) | Do planned names collide under macOS case and Unicode folding? | Verification |
 | [UNK-08](OPEN_QUESTIONS.md#unk-08) | Do bare date-named links resolve to the right file in a vault? | Verification |
-| [UNK-10](OPEN_QUESTIONS.md#unk-10) | Does the `[transcribe]` install work on Python 3.14? | Verification |
 | [UNK-02](OPEN_QUESTIONS.md#unk-02) | Is a 1.5M-pixel cap safe for models other than Qwen3-VL? | Risk |
 | [UNK-03](OPEN_QUESTIONS.md#unk-03) | How stable is the `mlx-vlm` API we call? | Risk |
 | [UNK-04](OPEN_QUESTIONS.md#unk-04) | The `.pdf` and `.md` land as two operations, with no `fsync` | Risk |
