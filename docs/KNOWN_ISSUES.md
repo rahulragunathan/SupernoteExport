@@ -542,133 +542,6 @@ must not leak the scratch files, which the `with` block already handles.
 
 ---
 
-<a id="ki-09"></a>
-
-## KI-09 — A missing `[transcribe]` extra fails once per note, after each PDF render
-
-**Severity:** Medium
-**Likelihood:** Likely
-**Path:** Happy Path
-**Area:** Code
-**Where:** [cli.py](../src/supernote_export/cli.py) — `transcriber = MlxVlmTranscriber(`
-**Source:** gpt-5.6-sol — full-codebase review
-
-### What Happens
-
-The CLI builds a transcriber whenever `--no-transcribe` is absent, but MLX is imported lazily
-inside the transcriber's methods, so nothing checks that `mlx-vlm` is installed until the
-first page of the first note.
-
-```python
-transcriber = None
-if not args.no_transcribe:
-    # Imported here so a --no-transcribe run never loads MLX.
-    from .transcribe import MlxVlmTranscriber
-
-    transcriber = MlxVlmTranscriber(model=args.model, page_markers=args.page_markers)
-```
-
-By then `pipeline.run` has already rendered that note's PDF. The `ModuleNotFoundError` is
-caught per note, so the batch continues and repeats the whole cycle for every note.
-
-### Steps To Reproduce
-
-Observed 2026-12-02 on 0.7.4.
-
-1. Install the base package only (`pip install -e .`, no `[transcribe]`).
-2. Run the README's usage example over a folder, without `--no-transcribe`.
-3. Observed: `[1/1] Converting …`, then `FAILED …: ModuleNotFoundError("No module named
-   'mlx_vlm'")`, exit code 1. The install command that fixes it is never mentioned.
-
-### Example Scenario
-
-Someone follows the README's first install line, which is the PDF-only one, then copies the
-usage example below it. The tool renders forty PDFs, throws all forty away, and prints forty
-identical `ModuleNotFoundError` lines.
-
-A model id with a typo in `--model` fails the same way, once per note, after each PDF render
-(`predicted, not run`).
-
-### Notes For A Fix
-
-Check once in `cli.main`, before `run` is called, and exit with a message naming the install
-command and `--no-transcribe`. `importlib.util.find_spec("mlx_vlm")` does this without
-importing MLX, which keeps the lazy-import invariant intact.
-
-A bad `--model` is harder to catch early without loading the model, which costs tens of
-gigabytes of memory even when every note would be skipped. One option: on the first load
-failure, stop transcribing for the rest of the batch and say why.
-
-Constraint: the check belongs in `cli.py`, not in `transcribe.py`. A library caller that
-supplies its own `Transcriber` must not be forced to have MLX installed.
-
----
-
-<a id="ki-06"></a>
-
-## KI-06 — A half-loaded model poisons every later note in the batch
-
-**Severity:** Medium
-**Likelihood:** Rare
-**Path:** External Interference
-**Area:** Code
-**Where:** [transcribe.py](../src/supernote_export/transcribe.py) — `def _ensure_loaded(`
-**Source:** gpt-5.6-sol — full-codebase review
-
-### What Happens
-
-`_ensure_loaded` guards on `self._model` but assigns it before the load finishes.
-
-```python
-def _ensure_loaded(self) -> None:
-    if self._model is None:
-        from mlx_vlm import load
-        from mlx_vlm.utils import load_config
-
-        self._model, self._processor = load(self.model_name)
-        self._config = load_config(self.model_name)
-```
-
-If `load_config` raises, `self._model` is already set and `self._config` is still `None`. The
-per-note handler in `pipeline.run` records the error and carries on. Every later note passes
-the `is None` guard, skips loading, and fails inside `apply_chat_template` with an error that
-says nothing about the real cause.
-
-### Steps To Reproduce
-
-Observed 2026-12-02 on 0.7.4, with stub `mlx_vlm` modules whose `load_config` raises.
-
-1. Put two notes in the input folder and run with `MlxVlmTranscriber()`.
-2. Observed: note 1 fails with `ValueError('truncated config.json')`; note 2 fails with
-   `TypeError("'NoneType' object is not subscriptable")`. Expected: note 2 retries the load
-   and reports the same real cause.
-
-### Example Scenario
-
-The weights download but `config.json` is cut short by an interrupted transfer. Note 1 fails
-with the real error. Notes 2 through 40 each fail with a `NoneType` error. The summary lists
-forty failures, thirty-nine of which name the wrong problem.
-
-### Notes For A Fix
-
-Load into locals and assign all three attributes only after every step succeeds:
-
-```python
-model, processor = load(self.model_name)
-config = load_config(self.model_name)
-self._model, self._processor, self._config = model, processor, config
-```
-
-That restores the guard's meaning (`self._model is not None` means "fully loaded") and lets
-the next note retry the load.
-
-Constraint: the MLX imports must stay inside the method. That is a named invariant in
-[AGENTS.md](../AGENTS.md), guarded by a subprocess test, and it keeps `--no-transcribe` and the
-default suite model-free. Pairs with [KI-09](#ki-09), which decides whether a load failure
-should stop transcription for the rest of the batch.
-
----
-
 <a id="ki-07"></a>
 
 ## KI-07 — Link-syntax characters in a note name break the Obsidian embed
@@ -1036,62 +909,59 @@ missing feature.
 
 ---
 
-<a id="ki-10"></a>
+<a id="ki-09"></a>
 
-## KI-10 — A bad `--input` prints a traceback
+## KI-09 — A mistyped `--model` fails once per note, after each PDF render
 
 **Severity:** Low
-**Likelihood:** Likely
+**Likelihood:** Rare
 **Path:** Unusual Input
 **Area:** Code
-**Where:** [cli.py](../src/supernote_export/cli.py) — `summary = run(`, [discover.py](../src/supernote_export/discover.py) — `raise FileNotFoundError(input_path)`
-**Source:** internal `/code-review high`, gpt-5.6-sol, gemini-3.1-pro-high — repo review, 2026-08-10
-**Reconfirmed:** gemini-3.1-pro-high — repo review, 2026-09-01
+**Where:** [cli.py](../src/supernote_export/cli.py) — `transcriber = MlxVlmTranscriber(`
+**Source:** gpt-5.6-sol — full-codebase review
 
 ### What Happens
 
-`discover_notes` raises `FileNotFoundError` or `ValueError` before the per-note error handling
-in `pipeline.run` is reached, and `cli.main` wraps nothing:
+The model is loaded lazily, on the first page of the first note that needs transcribing. So a
+model id that does not exist is only discovered after that note's PDF has been rendered. The
+load error is caught per note, and the next note renders its PDF and tries the load again.
 
-```python
-summary = run(
-    args.input,
-    args.output,
-    transcriber=transcriber,
-    pdf_mode=args.pdf_mode,
-    max_pixels=args.max_pixels,
-    overwrite=args.overwrite,
-    on_progress=_print_progress,
-)
-_print_summary(summary)
-return 1 if summary.failed else 0
-```
-
-The exception leaves `main` and Python prints a stack trace.
+Since 0.7.8 the other half of this entry is fixed: a missing `[transcribe]` extra is caught
+before the batch starts. And a load failure now names its real cause on every note, because a
+failed load leaves the transcriber unloaded rather than half-loaded.
 
 ### Steps To Reproduce
 
-Observed 2026-12-02 on 0.7.4.
+Observed 2026-12-04 on the 0.7.8 branch.
 
-1. Run `python -m supernote_export --input /no/such/path --output out --no-transcribe`.
-2. Observed: a traceback ending in `FileNotFoundError: /no/such/path`. Expected: one line on
-   stderr and a non-zero exit code.
+1. Put two notes in an input folder.
+2. Run with `--model mlx-community/no-such-model-xyz`.
+3. Observed: two `Converting` lines, then two `FAILED … RepositoryNotFoundError('404 Client
+   Error …` lines, exit code 1, and no output files. About 6 seconds per note, spent rendering
+   a PDF and asking Hugging Face for the missing repository.
 
 ### Example Scenario
 
-You mistype the input path. Instead of one line naming it, you get several frames of
-traceback, with the useful line last.
+A typo in `--model` over a folder of forty notes prints forty identical `RepositoryNotFoundError`
+lines after about four minutes, instead of one line at the start. Nothing is written or lost,
+and the error names the cause.
 
 ### Notes For A Fix
 
-Catch `FileNotFoundError` and `ValueError` around the `run` call in `cli.main`, print one line
-to stderr, and return a non-zero exit code. Keep the catch narrow: a broad `except Exception`
-would also hide bugs that should surface. The exit-code path has no test today, which is part
-of [ENH-03](ENHANCEMENTS.md#enh-03).
+Two options:
 
-**Rating note:** lowered from Medium to Low on 2026-12-02. The traceback's last line names the
-missing path and the exit code is non-zero, so nothing is wrong except the presentation, which
-is the Low definition.
+- **Stop transcribing after the first load failure** and say why once. This keeps the load
+  lazy, so a run where every note is skipped still never loads the model.
+- **Check the model id before the batch.** `huggingface_hub` can confirm a repository exists,
+  or that it is in the local cache, without downloading weights. But that adds a network call
+  to start-up, and a local path given as `--model` needs its own check.
+
+Constraint: no check may import MLX at start-up, and none belongs in `transcribe.py`'s module
+scope.
+
+**Rating note:** narrowed and lowered from Medium / Likely on 2026-12-04, when 0.7.8 fixed the
+missing-extra case. What remains wastes time but reports the right cause and writes nothing,
+which is the Low definition.
 
 ---
 

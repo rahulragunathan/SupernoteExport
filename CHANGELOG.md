@@ -18,6 +18,27 @@ this file existed.
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-04
+
+### Fixed
+
+- A run that cannot start now says so in one line and exits `2`, before any note is
+  converted. Closes `KI-10`.
+  - A missing or non-`.note` `--input` no longer prints a traceback. `discover_notes` now
+    puts the path in a full message (`Input not found: …`).
+  - Transcribing without the `[transcribe]` extra installed is caught before the batch,
+    instead of failing every note after rendering its PDF. The check uses `find_spec`, so it
+    imports nothing from MLX. This is half of `KI-09`, which stays open for a mistyped
+    `--model`, now rated Low / Rare.
+- A model load that fails part-way no longer leaves the transcriber half-loaded. Every later
+  note used to fail with a `NoneType` error that hid the real cause; now each retries the load
+  and reports the same cause. Closes `KI-06`.
+
+### Added
+
+- `README.md` documents the exit codes: `0`, `1` when a note failed, `2` when the run could
+  not start.
+
 ## [0.7.7] - 2026-12-04
 
 ### Changed
@@ -344,7 +365,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.7...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.8...main
+[0.7.8]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.4...v0.7.5

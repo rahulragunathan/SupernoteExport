@@ -1,8 +1,12 @@
 import os
 import subprocess
 import sys
+import types
+
+import pytest
 
 from supernote_export.transcribe import (
+    MlxVlmTranscriber,
     _strip_code_fence,
     assemble_transcription,
 )
@@ -67,3 +71,38 @@ def test_assemble_drops_blank_pages_without_leaving_gaps():
 
 def test_assemble_empty_when_all_pages_blank():
     assert assemble_transcription(["", "  ", "\n"], "page-numbers") == ""
+
+
+def test_a_failed_load_is_retried_by_the_next_call(monkeypatch):
+    """KI-06: a load that fails part-way must not leave the transcriber half-loaded.
+
+    Stub ``mlx_vlm`` modules stand in for the real package, so this runs without MLX.
+    ``load`` succeeds and ``load_config`` fails once, which is the half-loaded case.
+    """
+    calls = {"load": 0, "load_config": 0}
+
+    def load(name):
+        calls["load"] += 1
+        return "model", "processor"
+
+    def load_config(name):
+        calls["load_config"] += 1
+        if calls["load_config"] == 1:
+            raise ValueError("truncated config.json")
+        return {"model_type": "stub"}
+
+    mlx_vlm = types.ModuleType("mlx_vlm")
+    mlx_vlm.load = load
+    utils = types.ModuleType("mlx_vlm.utils")
+    utils.load_config = load_config
+    mlx_vlm.utils = utils
+    monkeypatch.setitem(sys.modules, "mlx_vlm", mlx_vlm)
+    monkeypatch.setitem(sys.modules, "mlx_vlm.utils", utils)
+
+    transcriber = MlxVlmTranscriber(model="stub")
+    with pytest.raises(ValueError, match="truncated"):
+        transcriber._ensure_loaded()
+    transcriber._ensure_loaded()
+
+    assert calls["load"] == 2
+    assert transcriber._config == {"model_type": "stub"}

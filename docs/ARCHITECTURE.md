@@ -38,7 +38,7 @@ others.
 
 | Module | Job |
 | ------ | --- |
-| `cli.py` / `__main__.py` | argparse entry point. Builds a transcriber unless `--no-transcribe`, then calls `pipeline.run()`. |
+| `cli.py` / `__main__.py` | argparse entry point. Builds a transcriber unless `--no-transcribe`, after checking the `[transcribe]` extra is installed, then calls `pipeline.run()`. |
 | `discover.py` | Turn `--input`, a file or a folder, into sorted `(note_path, relative_subdir)` pairs. The subdir is what mirrors the input tree under the output root. |
 | `naming.py` | Work out each output name. A `YYYYMMDD_HHMMSS` stem becomes `YYYY-MM-DD`; any other stem is kept as it is. Two notes that want one name in a folder get `-2`/`-3`. |
 | `convert.py` | Wrap `supernotelib`: `note_to_pdf()` and `note_to_page_images()`. Owns the pixel cap. |
@@ -76,7 +76,11 @@ out different names, and the skip check cannot tell, which is
 
 **One bad note cannot stop a batch.** `pipeline.run()` wraps each note in
 `try/except`, records the failure in `Summary.failed`, and carries on. The CLI
-exits non-zero if anything failed, after printing every failure.
+exits 1 if anything failed, after printing every failure. Problems that would fail
+every note are caught before the batch starts instead: a missing input, an input
+that is not a `.note` file, or a missing `[transcribe]` extra each print one line
+and exit 2. A model load that fails part-way leaves the transcriber unloaded, so the
+next note retries the load and reports the same cause.
 
 **The page-image cap is about correctness, not speed.** Above roughly 2M pixels the
 Qwen3-VL vision stack sometimes returns an *empty* generation, which silently

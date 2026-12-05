@@ -25,4 +25,4 @@ def discover_notes(input_path: Path | str) -> list[tuple[Path, Path]]:
         notes = sorted(input_path.rglob(f"*{NOTE_SUFFIX}"))
         return [(note, note.parent.relative_to(input_path)) for note in notes]
 
-    raise FileNotFoundError(input_path)
+    raise FileNotFoundError(f"Input not found: {input_path}")

@@ -137,7 +137,8 @@ Three paths have no test:
 - **Per-note failure recovery.** `pipeline.run` catches per note and appends to
   `Summary.failed`, which is a named invariant, and nothing exercises it.
 - **`cli.main`'s exit code and summary output.** `_print_summary` and the
-  `return 1 if summary.failed else 0` line are uncovered.
+  `return 1 if summary.failed else 0` line are uncovered. The start-up exit code, `2`, has
+  tests since 0.7.8.
 - **Vector `--pdf-mode`.** Raster is covered by the pipeline test's `%PDF-` check; the
   `vectorize=True` branch is not.
 
@@ -155,8 +156,6 @@ called directly and its return value asserted, with `capsys` for the summary tex
 
 Vector conversion is slower than raster on the fixture but still runs in a test; assert the
 `%PDF-` header and that the bytes differ from the raster render.
-
-Related: [KI-10](KNOWN_ISSUES.md#ki-10) adds an exit path that this coverage should include.
 
 ---
 

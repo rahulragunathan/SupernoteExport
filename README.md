@@ -114,6 +114,11 @@ notes are read.
 **Progress.** Each note prints a line to stderr as it is processed
 (`[3/12] Converting …`), followed by a summary at the end.
 
+**Exit codes.** `0` when every note converted or was skipped, `1` when at least one
+note failed (the rest of the batch still runs), and `2` when the run could not
+start: the input does not exist or is not a `.note` file, or transcription was
+asked for without the `[transcribe]` extra installed.
+
 ### Other models
 
 The default is tuned for messy handwriting and layout. Lighter, faster options:
