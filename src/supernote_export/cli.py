@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -86,25 +87,47 @@ def _print_summary(summary: Summary) -> None:
         print(f"  FAILED {note_path}: {error}", file=sys.stderr)
 
 
+# The exit code for a run that stops before the batch starts, as argparse uses for usage errors.
+STARTUP_ERROR = 2
+
+MISSING_EXTRA_MESSAGE = (
+    "Transcription needs the [transcribe] extra, which is not installed.\n"
+    "Reinstall with it, as the README's Install section shows, or pass\n"
+    "--no-transcribe to produce PDFs only."
+)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
     transcriber = None
     if not args.no_transcribe:
+        # find_spec looks for the package without importing it, so MLX stays unloaded
+        # until the first page. Checked here, not in transcribe.py, so a library caller
+        # with its own Transcriber never needs MLX.
+        if importlib.util.find_spec("mlx_vlm") is None:
+            print(MISSING_EXTRA_MESSAGE, file=sys.stderr)
+            return STARTUP_ERROR
         # Imported here so a --no-transcribe run never loads MLX.
         from .transcribe import MlxVlmTranscriber
 
         transcriber = MlxVlmTranscriber(model=args.model, page_markers=args.page_markers)
 
-    summary = run(
-        args.input,
-        args.output,
-        transcriber=transcriber,
-        pdf_mode=args.pdf_mode,
-        max_pixels=args.max_pixels,
-        overwrite=args.overwrite,
-        on_progress=_print_progress,
-    )
+    try:
+        summary = run(
+            args.input,
+            args.output,
+            transcriber=transcriber,
+            pdf_mode=args.pdf_mode,
+            max_pixels=args.max_pixels,
+            overwrite=args.overwrite,
+            on_progress=_print_progress,
+        )
+    # Only discovery raises these out of run(): every per-note error is caught inside it.
+    # Kept narrow so a real bug still shows its traceback.
+    except (FileNotFoundError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return STARTUP_ERROR
     _print_summary(summary)
     return 1 if summary.failed else 0
 

@@ -100,8 +100,11 @@ class MlxVlmTranscriber:
             from mlx_vlm import load
             from mlx_vlm.utils import load_config
 
-            self._model, self._processor = load(self.model_name)
-            self._config = load_config(self.model_name)
+            # Assign only once every step has succeeded, so a load that fails part-way
+            # leaves _model as None and the next note retries it.
+            model, processor = load(self.model_name)
+            config = load_config(self.model_name)
+            self._model, self._processor, self._config = model, processor, config
 
     def _transcribe_one(self, image_path: str) -> str:
         from mlx_vlm import generate

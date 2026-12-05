@@ -23,7 +23,7 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-04 (UNK-10 closed: transcription verified on Python 3.14)
+**Last Updated**: 2026-12-04 (KI-06 and KI-10 closed, KI-09 narrowed to the `--model` case, in 0.7.8)
 
 ## Status
 
@@ -46,15 +46,13 @@ Most severe first, and within a severity the most likely first. Both scales and 
 | [KI-15](KNOWN_ISSUES.md#ki-15) | A note edited after conversion is never reconverted | Likely | High |
 | [KI-03](KNOWN_ISSUES.md#ki-03) | A dropped page is indistinguishable from a blank page | Rare | High |
 | [KI-04](KNOWN_ISSUES.md#ki-04) | A page that hits the token cap is written out as finished | Rare | High |
-| [KI-09](KNOWN_ISSUES.md#ki-09) | A missing `[transcribe]` extra fails once per note, after each PDF render | Likely | Medium |
-| [KI-06](KNOWN_ISSUES.md#ki-06) | A half-loaded model poisons every later note in the batch | Rare | Medium |
 | [KI-07](KNOWN_ISSUES.md#ki-07) | Link-syntax characters in a note name break the Obsidian embed | Rare | Medium |
 | [KI-08](KNOWN_ISSUES.md#ki-08) | A page that really starts with a code fence is mangled | Rare | Medium |
 | [KI-14](KNOWN_ISSUES.md#ki-14) | Outputs are written mode 0600, ignoring the user's umask | Rare | Medium |
 | [KI-16](KNOWN_ISSUES.md#ki-16) | A failing progress callback is recorded as a conversion failure | Rare | Medium |
 | [KI-17](KNOWN_ISSUES.md#ki-17) | The writer's atomicity test asserts the opposite of its name | Rare | Medium |
 | [KI-18](KNOWN_ISSUES.md#ki-18) | Discovery accepts folders and macOS `._` files as notes | Rare | Medium |
-| [KI-10](KNOWN_ISSUES.md#ki-10) | A bad `--input` prints a traceback | Likely | Low |
+| [KI-09](KNOWN_ISSUES.md#ki-09) | A mistyped `--model` fails once per note, after each PDF render | Rare | Low |
 | [KI-11](KNOWN_ISSUES.md#ki-11) | Indentation on a page's first line is stripped | Rare | Low |
 
 ## Enhancements
