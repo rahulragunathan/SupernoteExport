@@ -7,6 +7,7 @@ import pytest
 
 from supernote_export.transcribe import (
     MlxVlmTranscriber,
+    TranscriberLoadError,
     _strip_code_fence,
     assemble_transcription,
 )
@@ -100,9 +101,29 @@ def test_a_failed_load_is_retried_by_the_next_call(monkeypatch):
     monkeypatch.setitem(sys.modules, "mlx_vlm.utils", utils)
 
     transcriber = MlxVlmTranscriber(model="stub")
-    with pytest.raises(ValueError, match="truncated"):
+    with pytest.raises(TranscriberLoadError, match="truncated"):
         transcriber._ensure_loaded()
     transcriber._ensure_loaded()
 
     assert calls["load"] == 2
     assert transcriber._config == {"model_type": "stub"}
+
+
+def test_a_load_failure_is_raised_as_transcriber_load_error(monkeypatch):
+    """KI-09: the pipeline stops the batch only on this type, so the raw error must be wrapped."""
+    cause = OSError("Repository not found")
+
+    def load(name):
+        raise cause
+
+    mlx_vlm = types.ModuleType("mlx_vlm")
+    mlx_vlm.load = load
+    utils = types.ModuleType("mlx_vlm.utils")
+    utils.load_config = lambda name: {}
+    mlx_vlm.utils = utils
+    monkeypatch.setitem(sys.modules, "mlx_vlm", mlx_vlm)
+    monkeypatch.setitem(sys.modules, "mlx_vlm.utils", utils)
+
+    with pytest.raises(TranscriberLoadError, match="no-such/model") as raised:
+        MlxVlmTranscriber(model="no-such/model")._ensure_loaded()
+    assert raised.value.__cause__ is cause

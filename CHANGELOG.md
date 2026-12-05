@@ -18,6 +18,20 @@ this file existed.
 
 ## [Unreleased]
 
+## [0.7.9] - 2026-12-04
+
+### Fixed
+
+- A model that cannot load now stops the batch at the first note that needs it, instead of
+  failing every note after rendering its PDF. The error is printed once, followed by a
+  `Stopped` line, and the summary counts the remaining notes as not attempted. Exit code `1`.
+  Closes `KI-09`.
+  - New `TranscriberLoadError` in `transcribe.py`. `MlxVlmTranscriber` wraps any load error in
+    it, and `pipeline.run` stops only on that type, so an ordinary note failure still lets the
+    batch continue.
+  - New `Summary.stopped` flag and `Summary.not_attempted` list.
+  - Loading stays lazy, so a run that skips every note still never loads the model.
+
 ## [0.7.8] - 2026-12-04
 
 ### Fixed
@@ -365,7 +379,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.8...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.9...main
+[0.7.9]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.8...v0.7.9
 [0.7.8]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.5...v0.7.6

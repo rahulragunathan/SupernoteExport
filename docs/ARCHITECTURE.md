@@ -79,8 +79,11 @@ out different names, and the skip check cannot tell, which is
 exits 1 if anything failed, after printing every failure. Problems that would fail
 every note are caught before the batch starts instead: a missing input, an input
 that is not a `.note` file, or a missing `[transcribe]` extra each print one line
-and exit 2. A model load that fails part-way leaves the transcriber unloaded, so the
-next note retries the load and reports the same cause.
+and exit 2. A model that cannot load is found only at the first note that needs it,
+since loading is lazy. The transcriber raises `TranscriberLoadError`, and
+`pipeline.run()` stops there: it records that note as failed, lists the rest in
+`Summary.not_attempted`, and the CLI says so once. A load that fails part-way leaves
+the transcriber unloaded, so a library caller that tries again gets a fresh load.
 
 **The page-image cap is about correctness, not speed.** Above roughly 2M pixels the
 Qwen3-VL vision stack sometimes returns an *empty* generation, which silently

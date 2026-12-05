@@ -103,7 +103,11 @@ along with IDs, ratings and ordering; run it after any roadmap edit.
   a direct write to a final path: the skip check trusts that a file on disk is
   whole. Unique temp names matter too, so two runs over one output folder cannot
   clean up each other's work.
-- **One bad note must not stop a batch.** `pipeline.run` catches per note.
+- **One bad note must not stop a batch.** `pipeline.run` catches per note. The one
+  exception is `TranscriberLoadError`: a model that cannot load would fail every
+  later note too, so the batch stops and the rest are listed as not attempted. Any
+  transcriber that cannot start, whatever its backend, raises that type and nothing
+  broader.
 - **The pixel cap is a pre-render downscale in `convert.py`**, applied before any
   model processor sees the image. That is model-agnostic on purpose — see the
   gotcha below. Do **not** move it into the transcriber using the processor's own

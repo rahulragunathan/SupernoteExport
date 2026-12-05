@@ -72,6 +72,14 @@ def _strip_code_fence(text: str) -> str:
     return "\n".join(lines).strip()
 
 
+class TranscriberLoadError(RuntimeError):
+    """The model could not be loaded, so no note in the batch can be transcribed.
+
+    ``pipeline.run`` stops the batch on this error, where any other error fails only
+    the note it came from.
+    """
+
+
 @runtime_checkable
 class Transcriber(Protocol):
     """Anything that can turn a note's page images into Markdown text."""
@@ -101,9 +109,14 @@ class MlxVlmTranscriber:
             from mlx_vlm.utils import load_config
 
             # Assign only once every step has succeeded, so a load that fails part-way
-            # leaves _model as None and the next note retries it.
-            model, processor = load(self.model_name)
-            config = load_config(self.model_name)
+            # leaves _model as None and a later call retries it.
+            try:
+                model, processor = load(self.model_name)
+                config = load_config(self.model_name)
+            except Exception as error:
+                raise TranscriberLoadError(
+                    f"Could not load model {self.model_name}: {error!r}"
+                ) from error
             self._model, self._processor, self._config = model, processor, config
 
     def _transcribe_one(self, image_path: str) -> str:

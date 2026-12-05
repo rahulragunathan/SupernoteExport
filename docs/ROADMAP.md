@@ -23,7 +23,7 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-04 (KI-06 and KI-10 closed, KI-09 narrowed to the `--model` case, in 0.7.8)
+**Last Updated**: 2026-12-04 (KI-09 closed in 0.7.9)
 
 ## Status
 
@@ -52,7 +52,6 @@ Most severe first, and within a severity the most likely first. Both scales and 
 | [KI-16](KNOWN_ISSUES.md#ki-16) | A failing progress callback is recorded as a conversion failure | Rare | Medium |
 | [KI-17](KNOWN_ISSUES.md#ki-17) | The writer's atomicity test asserts the opposite of its name | Rare | Medium |
 | [KI-18](KNOWN_ISSUES.md#ki-18) | Discovery accepts folders and macOS `._` files as notes | Rare | Medium |
-| [KI-09](KNOWN_ISSUES.md#ki-09) | A mistyped `--model` fails once per note, after each PDF render | Rare | Low |
 | [KI-11](KNOWN_ISSUES.md#ki-11) | Indentation on a page's first line is stripped | Rare | Low |
 
 ## Enhancements

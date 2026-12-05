@@ -355,6 +355,9 @@ and one for Anthropic. The in-process MLX path stays the default.
 - **The pixel cap is per model.** The 1.5M default was measured on Qwen3-VL only
   ([UNK-02](OPEN_QUESTIONS.md#unk-02)). Cloud APIs also resize or reject large images on their
   own terms. Keep the pre-render downscale in `convert.py` for every provider.
+- **A provider that cannot start raises `TranscriberLoadError`**, such as a server that refuses
+  the connection or a rejected API key. That stops the batch once, instead of failing every
+  note.
 - **Lazy imports carry over.** An HTTP client must not become a base dependency for PDF-only
   users: put each provider behind its own extra, as `[transcribe]` does for MLX.
 - **Whether Qwen3.8 is good enough to be the one model** is [ENH-14](#enh-14), which can run
