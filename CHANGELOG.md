@@ -18,6 +18,13 @@ this file existed.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-22
+
+### Changed
+
+- GitHub tags each release when its pull request merges, through a workflow shared from the
+  `dev-setup` repo.
+
 ## [0.8.0] - 2026-12-22
 
 ### Removed
@@ -392,7 +399,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.0...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.1...main
+[0.8.1]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.9...v0.8.0
 [0.7.9]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.8...v0.7.9
 [0.7.8]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.7...v0.7.8
