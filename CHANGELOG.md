@@ -13,10 +13,16 @@ follows them, and the entry for such a commit names it inline. Each release's co
 under `## Reference` spans exactly the commits that release describes, and is the evidence
 for the reconstruction.
 
-Versions at or below 0.7.1 have no git tag; tagging starts with the first release cut after
-this file existed.
+The tags up to 0.7.1 were added on 2026-12-22, each on the last commit its compare link spans.
 
 ## [Unreleased]
+
+## [0.8.2] - 2026-12-22
+
+### Changed
+
+- Versions 0.1.0 to 0.7.1 now have git tags, and every release has a page on GitHub made from its
+  section here.
 
 ## [0.8.1] - 2026-12-22
 
@@ -399,7 +405,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.1...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.2...main
+[0.8.2]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.9...v0.8.0
 [0.7.9]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.8...v0.7.9
