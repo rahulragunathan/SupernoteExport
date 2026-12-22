@@ -27,9 +27,9 @@ this file existed.
 
 ### Security
 
-- `uv.lock` no longer holds the vulnerable Pillow 12.3.0 and filelock 4.1.0. Only its Python
-  3.10 entries used them, because the fixed releases need Python 3.11 or later. They accounted
-  for all 87 open Dependabot alerts.
+- `uv.lock` no longer holds the vulnerable Pillow 12.3.0, filelock 4.1.0 and transformers
+  5.20.2. Only its Python 3.10 entries used them. They accounted for all 88 open Dependabot
+  alerts.
 
 ## [0.7.9] - 2026-12-04
 
