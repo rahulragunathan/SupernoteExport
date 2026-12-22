@@ -18,6 +18,19 @@ this file existed.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
+### Removed
+
+- Support for Python 3.10, which reached end of life in October 2026. `requires-python` is now
+  `>=3.11`, and CI tests 3.11 and 3.14.
+
+### Security
+
+- `uv.lock` no longer holds the vulnerable Pillow 12.3.0 and filelock 4.1.0. Only its Python
+  3.10 entries used them, because the fixed releases need Python 3.11 or later. They accounted
+  for all 87 open Dependabot alerts.
+
 ## [0.7.9] - 2026-12-04
 
 ### Fixed
@@ -379,7 +392,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.9...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.0...main
+[0.8.0]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.9...v0.8.0
 [0.7.9]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.8...v0.7.9
 [0.7.8]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.6...v0.7.7

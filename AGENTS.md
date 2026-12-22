@@ -121,7 +121,7 @@ along with IDs, ratings and ordering; run it after any roadmap edit.
 ## Environment
 
 - Develop on Python **3.13** or **3.14**; the model path has been run on both, on
-  mlx-vlm 0.8.3 from `uv.lock`. `requires-python` is `>=3.10`, and CI covers 3.10.
+  mlx-vlm 0.8.3 from `uv.lock`. `requires-python` is `>=3.11`, and CI covers 3.11.
 - `uv venv --python 3.13 .venv`, then `uv pip install -e .[dev,transcribe]`. uv
   brings its own 3.13 build, so this works whether or not Homebrew's `python@3.13`
   is installed. `python3.13 -m venv .venv` plus `pip install -r requirements-dev.txt` does the
@@ -173,7 +173,7 @@ along with IDs, ratings and ordering; run it after any roadmap edit.
 - Before hand-off: `pytest` green, then `ruff format .` and `ruff check .`. The
   `vlm` eval is separate and manual, not part of that gate.
 - CI (`.github/workflows/ci.yml`) runs the same gate on every push to `main` and
-  every pull request: Ubuntu, Python 3.10 and 3.14, installed from `uv.lock`
+  every pull request: Ubuntu, Python 3.11 and 3.14, installed from `uv.lock`
   without `[transcribe]`. So it proves the base install and the default suite, never
   the model path. Dependabot opens one grouped weekly PR when the locked set moves,
   and one for the workflow's SHA-pinned actions.
