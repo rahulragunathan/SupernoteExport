@@ -31,7 +31,7 @@ independent paths — archival PDF and transcription — fit together.
 
 ## Requirements
 
-- Python **3.10 or later**. Transcription has been run on 3.13 and 3.14.
+- Python **3.11 or later**. Transcription has been run on 3.13 and 3.14.
 - **Transcription** needs macOS on Apple Silicon, because MLX runs on Metal, plus
   about 35 GB of free disk for the default model on the first run. PDF-only
   conversion (`--no-transcribe`) runs anywhere.
