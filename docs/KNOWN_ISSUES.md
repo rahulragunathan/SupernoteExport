@@ -282,6 +282,48 @@ Related: [KI-01](#ki-01).
 
 ---
 
+<a id="ki-20"></a>
+
+## KI-20 — A stray `.md` with no matching PDF is overwritten without `--overwrite`
+
+**Severity:** Critical
+**Likelihood:** Rare
+**Path:** External Interference
+**Area:** Code
+**Where:** [pipeline.py](../src/supernote_export/pipeline.py) — `if not overwrite and md_path.exists() and pdf_path.exists():`
+
+### What Happens
+
+The reverse of [KI-02](#ki-02), and worse, because the file lost is text someone typed. The skip
+asks whether **both** outputs exist. A lone `.md` falls through and is replaced, and the run
+reports the note as converted.
+
+### Steps To Reproduce
+
+Run on 2026-12-22 on 0.8.2:
+
+1. Create an output folder holding a hand-written `2025-08-17.md` and no PDF.
+2. Convert `20250817_120000.note` into that folder, without `--overwrite`.
+3. Observed: `converted 1 skipped 0`, and the file now holds only `![[2025-08-17.pdf]]`.
+   Expected: the file is left alone, and the note is reported as failed.
+
+### Example Scenario
+
+Obsidian names a daily note `2025-08-17.md`, exactly what this tool names a note captured that
+day. Export into the daily-notes folder and that day's journal entry is gone. A transcription
+you corrected by hand is lost the same way if its PDF was moved to an attachments folder.
+
+### Notes For A Fix
+
+Never replace an existing `.md` without `--overwrite` unless the tool can show it wrote it.
+Record the note under `Summary.failed` with a message naming the file. Fix it with KI-02: the
+fix proposed there covers only a lone PDF. [UNK-07](OPEN_QUESTIONS.md#unk-07) decides how the
+tool would recognize its own output.
+
+**Source:** claude-opus-5-6 — security review of the whole repo, 2026-12-22.
+
+---
+
 <a id="ki-13"></a>
 
 ## KI-13 — An embed-only `.md` counts as converted, so a later transcribing run skips it
@@ -959,3 +1001,40 @@ body = text.rstrip()
 `_strip_code_fence` needs both of its paths fixed. Its early return hands back the stripped
 value for every page without a fence, which is most of them. Test the fence on a stripped copy
 and return the `rstrip()`-ed original. Fix with [KI-08](#ki-08), in the same two functions.
+
+---
+
+<a id="ki-21"></a>
+
+## KI-21 — Every transcribing run asks for the newest model, which is not pinned
+
+**Severity:** Low
+**Likelihood:** Rare
+**Path:** External Interference
+**Area:** Code
+**Where:** [transcribe.py](../src/supernote_export/transcribe.py) — `model, processor = load(self.model_name)`
+
+### What Happens
+
+No revision is passed, so mlx-vlm 0.8.3 asks Hugging Face for the latest `main` on every run
+that transcribes, even when the model is cached. A new commit there is downloaded and used
+without notice. No page content is sent. Offline, the cached copy is used.
+
+### Steps To Reproduce
+
+1. Read `load()` in mlx-vlm 0.8.3: a model name that is not a local path goes to
+   `snapshot_download` with no revision.
+2. Run on 2026-12-22 against a fake local endpoint with a cached model: `snapshot_download` still
+   sent `GET /api/models/org/m/revision/main`. The real model was not run.
+
+### Example Scenario
+
+The model's owner replaces its files. The next run transcribes with different weights, and
+nothing says why the results changed.
+
+### Notes For A Fix
+
+Pin a commit hash for the default model and pass it as the revision. Keep it out of the way for a
+model the user names.
+
+**Source:** claude-opus-5-6 — security review of the whole repo, 2026-12-22.

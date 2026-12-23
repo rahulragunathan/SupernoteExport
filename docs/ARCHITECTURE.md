@@ -7,8 +7,9 @@ embedded at the bottom.
 
 Everything runs locally: transcription on an Apple Silicon Mac, PDF-only conversion
 anywhere. There is no server, no queue, and no database. The
-only network call is the first transcription run, which downloads the model
-weights into the Hugging Face cache. After that, conversion works offline.
+only network calls are to Hugging Face: the first transcription run downloads the model
+weights into its cache, and each later one asks whether they have changed (KI-21). No page
+content is sent, and conversion works offline once the model is cached.
 
 ![SupernoteExport architecture](architecture/supernote-export-architecture.png)
 

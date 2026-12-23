@@ -17,6 +17,15 @@ The tags up to 0.7.1 were added on 2026-12-22, each on the last commit its compa
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-22
+
+### Changed
+
+- KI-20, KI-21 and UNK-12 filed from a security review of the whole repo. KI-20 is the serious
+  one: a hand-written `.md` with no matching PDF is overwritten without `--overwrite`.
+- The README and ARCHITECTURE no longer say the tool makes no network call after the first run.
+  It asks Hugging Face for model changes, and sends no page content.
+
 ## [0.8.2] - 2026-12-22
 
 ### Changed
@@ -405,7 +414,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.2...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.3...main
+[0.8.3]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.7.9...v0.8.0

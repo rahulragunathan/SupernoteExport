@@ -1,7 +1,7 @@
 # SupernoteExport
 
 Convert Supernote `.note` files into **Obsidian-ready PDFs and locally transcribed
-Markdown**, entirely offline on your Mac.
+Markdown**. Your notes never leave your Mac.
 
 For each `.note` file you get two files side by side:
 
