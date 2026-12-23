@@ -23,14 +23,14 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-04 (KI-09 closed in 0.7.9)
+**Last Updated**: 2026-12-22 (KI-20, KI-21 and UNK-12 filed from a security review of the whole repo)
 
 ## Status
 
 The tool is in daily use, and no phase is in flight. Most of the serious queue has one cause:
 an output file's presence is read as proof of what it holds, which drives KI-01, KI-02, KI-12,
-KI-13 and KI-15. UNK-07 is the decision that would let one phase settle all five, and it is the
-natural next step.
+KI-13, KI-15 and KI-20. UNK-07 is the decision that would let one phase settle all six, and it is
+the natural next step.
 
 ## Known Issues
 
@@ -42,6 +42,7 @@ Most severe first, and within a severity the most likely first. Both scales and 
 | [KI-01](KNOWN_ISSUES.md#ki-01) | Output names shift between runs, so a note is skipped or written twice | Likely | Critical |
 | [KI-12](KNOWN_ISSUES.md#ki-12) | `--no-transcribe --overwrite` destroys existing transcriptions | Likely | Critical |
 | [KI-02](KNOWN_ISSUES.md#ki-02) | A stray PDF with no matching `.md` is overwritten without `--overwrite` | Rare | Critical |
+| [KI-20](KNOWN_ISSUES.md#ki-20) | A stray `.md` with no matching PDF is overwritten without `--overwrite` | Rare | Critical |
 | [KI-13](KNOWN_ISSUES.md#ki-13) | An embed-only `.md` counts as converted, so a later transcribing run skips it | Likely | High |
 | [KI-15](KNOWN_ISSUES.md#ki-15) | A note edited after conversion is never reconverted | Likely | High |
 | [KI-03](KNOWN_ISSUES.md#ki-03) | A dropped page is indistinguishable from a blank page | Rare | High |
@@ -53,6 +54,7 @@ Most severe first, and within a severity the most likely first. Both scales and 
 | [KI-17](KNOWN_ISSUES.md#ki-17) | The writer's atomicity test asserts the opposite of its name | Rare | Medium |
 | [KI-18](KNOWN_ISSUES.md#ki-18) | Discovery accepts folders and macOS `._` files as notes | Rare | Medium |
 | [KI-11](KNOWN_ISSUES.md#ki-11) | Indentation on a page's first line is stripped | Rare | Low |
+| [KI-21](KNOWN_ISSUES.md#ki-21) | Every transcribing run asks for the newest model, which is not pinned | Rare | Low |
 
 ## Enhancements
 
@@ -81,6 +83,7 @@ reasoning behind each in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
 | ID | Question | Kind |
 | --- | -------- | ---- |
 | [UNK-07](OPEN_QUESTIONS.md#unk-07) | Should each output record which note and settings produced it? | Decision |
+| [UNK-12](OPEN_QUESTIONS.md#unk-12) | Should transcribed text be able to hold live links and code blocks? | Decision |
 | [UNK-01](OPEN_QUESTIONS.md#unk-01) | Do planned names collide under macOS case and Unicode folding? | Verification |
 | [UNK-08](OPEN_QUESTIONS.md#unk-08) | Do bare date-named links resolve to the right file in a vault? | Verification |
 | [UNK-02](OPEN_QUESTIONS.md#unk-02) | Is a 1.5M-pixel cap safe for models other than Qwen3-VL? | Risk |

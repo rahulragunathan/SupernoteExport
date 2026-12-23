@@ -47,21 +47,22 @@ presence of two files as proof that *this* note was converted, with *these* sett
 if not overwrite and md_path.exists() and pdf_path.exists():
 ```
 
-Five known issues come from that one gap. [KI-01](KNOWN_ISSUES.md#ki-01): the files may belong
+Six known issues come from that one gap. [KI-01](KNOWN_ISSUES.md#ki-01): the files may belong
 to a different note. [KI-02](KNOWN_ISSUES.md#ki-02): the PDF may not be ours at all.
+[KI-20](KNOWN_ISSUES.md#ki-20): neither may the `.md`.
 [KI-12](KNOWN_ISSUES.md#ki-12) and [KI-13](KNOWN_ISSUES.md#ki-13): the `.md` may or may not hold
 a transcription. [KI-15](KNOWN_ISSUES.md#ki-15): the note may have changed since.
 
 The 0.7.0 plan review weighed a manifest and declined it, but only as a fix for the narrow
 two-rename gap in [UNK-04](#unk-04). That reasoning still holds for that gap. It did not weigh
-the five issues above, which were filed later. This entry reopens the question on that wider
+the issues above, which were filed later. This entry reopens the question on that wider
 ground.
 
 Three positions:
 
 - **Record nothing; fix each issue locally.** An embed-only check settles KI-13, an mtime
   comparison settles most of KI-15, refusing the flag combination settles KI-12, and refusing a
-  lone PDF settles KI-02. No new state. KI-01 stays open, because it needs to know which note
+  lone file settles KI-02 and KI-20. No new state. KI-01 stays open, because it needs to know which note
   owns a file.
 - **Record provenance inside the `.md`.** A small block (front matter or a trailing HTML
   comment) naming the source note's relative path, its mtime and size, whether it was
@@ -79,8 +80,30 @@ up* forbids probing the disk during allocation. Fixing KI-01 means consulting ex
 assignments *before* allocating, so the invariant would need rewording, deliberately.
 
 **What Settles It:** a choice among the three, recorded in [AGENTS.md](../AGENTS.md). If either
-recording option wins, KI-01, KI-02, KI-12, KI-13 and KI-15 become one phase. If "record
-nothing" wins, the four local fixes are bounded work, and KI-01 needs its own answer.
+recording option wins, KI-01, KI-02, KI-12, KI-13, KI-15 and KI-20 become one phase. If "record
+nothing" wins, the local fixes are bounded work, and KI-01 needs its own answer.
+
+---
+
+<a id="unk-12"></a>
+
+## UNK-12 — Should transcribed text be able to hold live links and code blocks?
+
+**Kind:** Decision
+**Where:** [transcribe.py](../src/supernote_export/transcribe.py) — `return _strip_code_fence(str(text))`
+**Source:** claude-opus-5-6 — security review of the whole repo, 2026-12-22
+
+The model's text goes into the `.md` unchanged. With a fake transcriber, a remote image link and a
+`dataviewjs` block both reached the file as written. Obsidian fetches a remote image when the note
+opens, and runs `dataviewjs` if the Dataview plugin allows it. So a `.note` from someone else,
+with such text written on a page, could act when you open the result. Whether the real model would
+transcribe it that exactly was not tested.
+
+Escaping both is safe but changes a page that really holds Markdown. Leaving them is faithful, and
+fine if every note is your own.
+
+**What Settles It:** whether you ever convert notes from other people. If not, record the risk as
+accepted in [AGENTS.md](../AGENTS.md). If so, this becomes a known issue.
 
 ---
 
