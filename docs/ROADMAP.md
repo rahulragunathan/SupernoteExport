@@ -23,7 +23,7 @@ prepared, or `[Unreleased]` where none is. An item dropped rather than built mov
 "Decisions taken and not taken". IDs are never reused. Nothing here looks backward: completed
 phases are CHANGELOG releases.
 
-**Last Updated**: 2026-12-22 (KI-20, KI-21 and UNK-12 filed from a security review of the whole repo)
+**Last Updated**: 2026-12-23 (web evidence recorded in KI-07 and UNK-08)
 
 ## Status
 
