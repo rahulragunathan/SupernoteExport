@@ -635,13 +635,13 @@ embed alone. Two options, and they are not equivalent:
   resolves, but Obsidian shows no inline PDF preview, so the note loses the "the original is
   one glance away" property the design rests on.
 
-**What the device allows.** Supernote's manuals forbid `¥ / * : ? " < > |` in a file name,
+**What the device allows.** Supernote's manuals forbid `\ / * : ? " < > |` in a file name,
 and a leading or trailing space ([X manual V2.6](https://ib.supernote.com/V2.6_EN.pdf),
 [Manta and Nomad manual V3.24.38](https://ib.supernote.com/x2/Manta&Nomad_V3.24.38_EN.pdf)).
 So the pipe character cannot reach this code, but `#`, `[`, `]` and `^` are not on the list.
 The list is introduced with "such as", so it may not be complete: renaming a note to
 `Status #2` on the device settles whether the entry is reachable. Checked against the manuals
-on 2026-12-04, not on a device. If naming changes, [KI-01](#ki-01) is in the same code and
+on 2026-12-23, not on a device. If naming changes, [KI-01](#ki-01) is in the same code and
 the two should be planned together. [UNK-08](OPEN_QUESTIONS.md#unk-08) asks the related question
 of how a bare name resolves when several folders hold the same one.
 

@@ -170,17 +170,23 @@ things are unverified:
   day then shares a base name with the daily note, and an existing `[[2025-08-17]]` link may
   now be ambiguous or resolve to a converted note.
 
-**What is known.** Obsidian does not document how it picks among same-named files. Tools that
-reimplement its resolver describe the same order: a name that is unique in the vault wins; then
-an explicit path in the link; then a candidate in the linking note's own folder; then the
-shortest path ([trip2g](https://trip2g.com/dev/obsidian_links),
-[vault-mcp-server PR #486](https://github.com/KingOfKalk/obsidian-plugin-vault-mcp-server/pull/486)).
-Searched on 2026-12-04; none of it is Obsidian's own source. If that order holds:
+**What is known.** Two third-party accounts of how Obsidian picks among same-named files agree
+that a unique name wins and that an explicit path in the link is followed. They disagree on what
+comes next (both read on 2026-12-23; neither is Obsidian's own source):
 
-- **The embed is safe.** The PDF always sits in the same folder as its `.md`.
-- **Daily notes are at risk.** A bare `[[2025-08-17]]` written in a third folder falls through
-  to "shortest path". A converted note in a shallower folder than the daily notes would win,
-  and the link would open the wrong file.
+- [vault-mcp-server PR #486](https://github.com/KingOfKalk/obsidian-plugin-vault-mcp-server/pull/486)
+  puts files under the linking note's folder first, then the shortest path. It says its tests
+  compare this rule with real Obsidian.
+- [trip2g](https://trip2g.com/dev/obsidian_links) goes straight to the shortest path from the
+  vault root, even when the linking note's own folder holds a match.
+
+What that means for the two cases:
+
+- **The embed is unsettled.** The PDF always sits in the same folder as its `.md`, so the first
+  order is safe. Under the second, a same-named PDF nearer the vault root would be shown instead.
+- **Daily notes are at risk either way.** A bare `[[2025-08-17]]` written in a third folder falls
+  through to the shortest path. A converted note in a shallower folder than the daily notes would
+  win, and the link would open the wrong file.
 
 **What Settles It:** a manual check in a scratch vault holding two folders with a same-named
 pair each, plus a daily note of the same date. If both resolve correctly, record the result in

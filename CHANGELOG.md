@@ -17,6 +17,16 @@ The tags up to 0.7.1 were added on 2026-12-22, each on the last commit its compa
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-23
+
+### Changed
+
+- KI-07 and UNK-08 now hold what a web search found. Supernote's manuals forbid the pipe
+  character in a file name but do not list `#`, `[`, `]` or `^`, so KI-07 is probably reachable.
+  Third-party accounts disagree on whether the PDF embed always resolves to its own folder, and
+  agree that a bare daily-note link can open a converted note. Both entries still need a manual
+  check.
+
 ## [0.8.3] - 2026-12-22
 
 ### Changed
@@ -414,7 +424,8 @@ was filed rather than hot-fixed, because none had appeared in a real run.
 
 ## Reference
 
-[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.3...main
+[Unreleased]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.4...main
+[0.8.4]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/rahulragunathan/SupernoteExport/compare/v0.8.0...v0.8.1
